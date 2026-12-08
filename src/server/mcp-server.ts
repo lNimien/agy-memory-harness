@@ -1305,7 +1305,7 @@ export class MemoryHarnessServer {
 
     if (action === "promote_log_to_key") {
       if (!proj) {
-        return { content: [{ type: "text", text: "需要先绑定当前项目工作区。" }], isError: true };
+        return { content: [{ type: "text", text: "Bind an active project workspace first." }], isError: true };
       }
       const addRes = addTrackEntry("key", this.dataDir, {
         content: String(args.content || ""),
@@ -1318,8 +1318,8 @@ export class MemoryHarnessServer {
           {
             type: "text",
             text: addRes.deduplicated
-              ? `KEY.md 已包含高度相似条目 (${addRes.entry.id})`
-              : `已将日志条目提炼并写入 KEY.md (${addRes.entry.id})`,
+              ? `KEY.md already contains a very similar entry (${addRes.entry.id})`
+              : `Distilled log entry into KEY.md (${addRes.entry.id})`,
           },
         ],
         structuredContent: await this.buildBootstrapPayload({ projectId: proj.id, conversationId: convIdArg }),

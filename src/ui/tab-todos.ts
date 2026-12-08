@@ -2,26 +2,26 @@ import { type UITodo, type UIState, esc } from "./helpers";
 import { icon } from "./icons";
 
 const QUAD_META: Array<{ id: "q1" | "q2" | "q3" | "q4"; title: string; badge: string }> = [
-  { id: "q1", title: "重要且紧急 (Q1)", badge: "rose" },
-  { id: "q2", title: "重要不紧急 (Q2)", badge: "emerald" },
-  { id: "q3", title: "不重要但紧急 (Q3)", badge: "amber" },
-  { id: "q4", title: "规划观察 (Q4)", badge: "accent" },
+  { id: "q1", title: "Urgent & Important (Q1)", badge: "rose" },
+  { id: "q2", title: "Important, Not Urgent (Q2)", badge: "emerald" },
+  { id: "q3", title: "Urgent, Not Important (Q3)", badge: "amber" },
+  { id: "q4", title: "Backlog & Watch (Q4)", badge: "accent" },
 ];
 
 function renderTodoItem(t: UITodo, archived = false): string {
   const statusMap: Record<string, string> = {
-    pending: "待办",
-    doing: "进行中",
-    done: "已完成",
-    blocked: "受阻",
-    cancelled: "已取消",
+    pending: "Pending",
+    doing: "In Progress",
+    done: "Done",
+    blocked: "Blocked",
+    cancelled: "Cancelled",
   };
   return `
     <div class="skill-row">
       <div class="row" style="justify-content:space-between">
         <div class="row">
           <span class="pill mono">${esc(t.id)}</span>
-          ${t.due ? `<span class="pill amber">截止 ${esc(t.due)}</span>` : ""}
+          ${t.due ? `<span class="pill amber">Due ${esc(t.due)}</span>` : ""}
           ${t.originalTrack ? `<span class="pill">${esc(t.originalTrack)}</span>` : ""}
         </div>
         <div class="row">
@@ -32,7 +32,7 @@ function renderTodoItem(t: UITodo, archived = false): string {
                     .map(([k, v]) => `<option value="${k}" ${t.status === k ? "selected" : ""}>${v}</option>`)
                     .join("")}
                 </select>`
-              : `<span class="pill emerald">${t.doneAt ? `完成于 ${esc(t.doneAt)}` : "已归档"}</span>`
+              : `<span class="pill emerald">${t.doneAt ? `Done at ${esc(t.doneAt)}` : "Archived"}</span>`
           }
           <button class="btn xs danger" data-act="todo-del" data-id="${esc(t.id)}">${icon("trash", 11)}</button>
         </div>
@@ -44,7 +44,7 @@ function renderTodoItem(t: UITodo, archived = false): string {
 
 export function renderTodosTab(state: UIState): string {
   const bs = state.bootstrap;
-  if (!bs) return `<div class="empty-state">加载中...</div>`;
+  if (!bs) return `<div class="empty-state">Loading...</div>`;
 
   const todosObj = bs.todos || {};
   const list: UITodo[] = todosObj[state.todoTrack] || [];
@@ -68,7 +68,7 @@ export function renderTodosTab(state: UIState): string {
                 <strong style="font-size:12.5px">${esc(q.title)}</strong>
                 <span class="pill ${q.badge}">${items.length}</span>
               </div>
-              ${items.length > 0 ? items.map((t) => renderTodoItem(t)).join("") : `<div class="muted">暂无</div>`}
+              ${items.length > 0 ? items.map((t) => renderTodoItem(t)).join("") : `<div class="muted">None</div>`}
             </div>
           `;
         }).join("")}
@@ -77,7 +77,7 @@ export function renderTodosTab(state: UIState): string {
   } else {
     bodyHtml = `
       <div class="card">
-        ${list.length > 0 ? list.map((t) => renderTodoItem(t, state.todoTrack === "archive")).join("") : `<div class="empty-state">当前轨道暂无待办</div>`}
+        ${list.length > 0 ? list.map((t) => renderTodoItem(t, state.todoTrack === "archive")).join("") : `<div class="empty-state">No todos in this track</div>`}
       </div>
     `;
   }
@@ -86,29 +86,29 @@ export function renderTodosTab(state: UIState): string {
     <div class="card">
       <div class="card-header">
         <div class="subtabs">
-          <button class="subtab-btn ${state.todoTrack === "project" ? "active" : ""}" data-act="todo-track" data-track="project">当前项目 (${counts.project})</button>
-          <button class="subtab-btn ${state.todoTrack === "work" ? "active" : ""}" data-act="todo-track" data-track="work">全局工作 (${counts.work})</button>
-          <button class="subtab-btn ${state.todoTrack === "daily" ? "active" : ""}" data-act="todo-track" data-track="daily">日常清单 (${counts.daily})</button>
-          <button class="subtab-btn ${state.todoTrack === "life" ? "active" : ""}" data-act="todo-track" data-track="life">个人生活 (${counts.life})</button>
-          <button class="subtab-btn ${state.todoTrack === "archive" ? "active" : ""}" data-act="todo-track" data-track="archive">已归档 (${counts.archive})</button>
+          <button class="subtab-btn ${state.todoTrack === "project" ? "active" : ""}" data-act="todo-track" data-track="project">Project (${counts.project})</button>
+          <button class="subtab-btn ${state.todoTrack === "work" ? "active" : ""}" data-act="todo-track" data-track="work">Work (${counts.work})</button>
+          <button class="subtab-btn ${state.todoTrack === "daily" ? "active" : ""}" data-act="todo-track" data-track="daily">Daily (${counts.daily})</button>
+          <button class="subtab-btn ${state.todoTrack === "life" ? "active" : ""}" data-act="todo-track" data-track="life">Personal (${counts.life})</button>
+          <button class="subtab-btn ${state.todoTrack === "archive" ? "active" : ""}" data-act="todo-track" data-track="archive">Archived (${counts.archive})</button>
         </div>
         <div class="row">
-          <button class="btn xs ${state.todoView === "quadrant" ? "primary" : ""}" data-act="todo-view" data-view="quadrant">四象限</button>
-          <button class="btn xs ${state.todoView === "list" ? "primary" : ""}" data-act="todo-view" data-view="list">列表</button>
+          <button class="btn xs ${state.todoView === "quadrant" ? "primary" : ""}" data-act="todo-view" data-view="quadrant">Quadrants</button>
+          <button class="btn xs ${state.todoView === "list" ? "primary" : ""}" data-act="todo-view" data-view="list">List</button>
         </div>
       </div>
       ${
         state.todoTrack !== "archive"
           ? `<div class="row">
-               <input class="input grow" id="todo-add-text" placeholder="添加跨会话持久化待办事项（自动随当前项目隔离）..." />
+               <input class="input grow" id="todo-add-text" placeholder="Add persistent cross-session todo (isolated per project)..." />
                <select class="select" id="todo-add-quad">
-                 <option value="q1">Q1 重要紧急</option>
-                 <option value="q2" selected>Q2 重要规划</option>
-                 <option value="q3">Q3 常规紧急</option>
-                 <option value="q4">Q4 长期观察</option>
+                 <option value="q1">Q1 Urgent & Important</option>
+                 <option value="q2" selected>Q2 Important</option>
+                 <option value="q3">Q3 Urgent</option>
+                 <option value="q4">Q4 Watch</option>
                </select>
                <input class="input" type="date" id="todo-add-due" />
-               <button class="btn primary sm" data-act="todo-add">${icon("plus", 12)} 添加</button>
+               <button class="btn primary sm" data-act="todo-add">${icon("plus", 12)} Add</button>
              </div>`
           : ""
       }

@@ -199,7 +199,7 @@ var DEFAULT_SETTINGS = {
   directWriteMemory: false,
   gitSyncEnabled: false,
   injectRecentProjectLog: true,
-  uiLang: "zh",
+  uiLang: "en",
   uiTheme: "auto",
   translationEndpoint: "",
   translationApiKey: "",
@@ -815,8 +815,8 @@ Project: ${projectMeta ? `${projectMeta.name} (${projectMeta.path})` : "(no work
     "- End-of-turn journal & classification (`memory` tool):",
     '  - When a turn finishes meaningful coding, investigation, or decisions, log a concise 1-2 line summary via `memory(action="add", target="project")` (and `daily` for cross-project wrap-ups) or let the Stop hook auto-capture a concise fallback.',
     "  - `user`: Developer personal habits, communication preferences, editor/workflow choices.",
-    "  - `memory`: Global cross-project universal facts & machine environment knowledge (`\u5168\u5C40\u516C\u77E5`: OS, runtimes, global CLI rules).",
-    '  - `key`: Strictly THIS project\'s architecture, ports, commands, constraints, and git-branch rules (`\u9879\u76EE\u9694\u79BB`, never mix into global); propose durable insights via `memory(action="propose")`.',
+    "  - `memory`: Global cross-project universal facts & machine environment knowledge (OS, runtimes, global CLI rules).",
+    '  - `key`: Strictly THIS project\'s architecture, ports, commands, constraints, and git-branch rules (project-isolated, never mix into global); propose durable insights via `memory(action="propose")`.',
     '  - `skill_manage`: Propose `targetScope="project"` (`.agents/skills`) for repo-specific workflows vs `targetScope="global"` for universal engineering workflows.'
   ].join("\n");
   sections.push(disciplineSection);
@@ -1421,10 +1421,10 @@ async function handleHookPayload(payload, dataDirArg) {
           session.lastInlineBadgeStep = step.step_index;
           saveSessionState(dataDir, session);
           const parts = [];
-          if (totalPending > 0) parts.push(`\u{1F534} \u5F85\u786E\u8BA4\u5EFA\u8BAE **${totalPending}** \u6761`);
-          if (dueTodos > 0) parts.push(`\u{1F4C5} \u5230\u671F/\u903E\u671F\u4EE3\u529E **${dueTodos}** \u9879`);
-          if (parts.length === 0) parts.push("\u2705 Memory Harness \u8BB0\u5FC6\u4E0E\u8F68\u8FF9\u5DF2\u540C\u6B65");
-          const badge = `\u{1F9E0} **Memory Harness** \xB7 ${parts.join(" \xB7 ")} *(\u5728\u53F3\u4FA7 Aux Pane \u6253\u5F00 **Memory Harness** \u67E5\u770B/\u5BA1\u6279)*`;
+          if (totalPending > 0) parts.push(`\u{1F534} Pending suggestions: **${totalPending}**`);
+          if (dueTodos > 0) parts.push(`\u{1F4C5} Due/overdue todos: **${dueTodos}**`);
+          if (parts.length === 0) parts.push("\u2705 Memory Harness memory & trajectory synced");
+          const badge = `\u{1F9E0} **Memory Harness** \xB7 ${parts.join(" \xB7 ")} *(Open **Memory Harness** in the right Aux Pane to view/approve)*`;
           return {
             injectSteps: [
               {

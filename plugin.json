@@ -6,9 +6,9 @@
   "description": "Antigravity-native visual companion: Project <-> Global skill & rule workbench, live session-following trajectory inspector with Chinese translation, zero-git-pollution auto work logs, and persistent cross-session todos.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "打开 Memory Harness 工作台，查看当前会话轨迹、生效规则预算与项目日志",
-    "可视化管理当前项目专属技能 (.agents/skills) 与全局通用技能，或新建/升降级/Fork 技能",
-    "把一条无需污染仓库 Git 的项目隔离记忆加入 KEY.md，或一键导出为原生 .agents/rules 规则"
+    "Open the Memory Harness workbench to inspect the current session trajectory, active rule budget, and project log",
+    "Visually manage project-specific (.agents/skills) and global skills, or create, promote/demote, and fork skills",
+    "Add a project-isolated memory to KEY.md without polluting Git, or export it as a native .agents/rules file"
   ],
   "author": {
     "name": "Nodifferentiable",

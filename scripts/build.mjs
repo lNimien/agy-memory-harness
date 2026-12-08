@@ -71,7 +71,7 @@ const safeJs = rawJs.replace(/<\/script/gi, "<\\/script");
 const css = (await fs.readFile(path.join(rootDir, "src", "ui", "styles.css"), "utf8")).replace(/\r\n/g, "\n");
 
 const appHtml = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

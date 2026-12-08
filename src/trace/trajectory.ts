@@ -330,57 +330,57 @@ export function summarizeToolCall(
     const s = a.StartLine ?? "";
     const e = a.EndLine ?? "";
     const range = s || e ? ` (L${s || 1}-${e || "?"})` : "";
-    return `读取文件 ${f}${range}`;
+    return `Read file ${f}${range}`;
   }
   if (toolName === "edit_file" || toolName === "replace_file_content" || toolName === "multi_replace_file_content") {
-    return `编辑文件 ${base(a.Path || a.TargetFile)}`;
+    return `Edit file ${base(a.Path || a.TargetFile)}`;
   }
   if (toolName === "write_file" || toolName === "write_to_file") {
-    return `写入文件 ${base(a.Path || a.TargetFile)}`;
+    return `Write file ${base(a.Path || a.TargetFile)}`;
   }
   if (toolName === "run_command") {
     const cmd = unquoteJsonStr(a.CommandLine || a.command).slice(0, 64);
     const sum = unquoteJsonStr(a.toolSummary);
-    return sum ? `${sum} · ${cmd}` : `执行命令: ${cmd}`;
+    return sum ? `${sum} · ${cmd}` : `Run command: ${cmd}`;
   }
   if (toolName.includes("batch_search")) {
     const qCount = Array.isArray(a.queries) ? a.queries.length : 1;
-    return `并行检索 (${qCount} 项): ${unquoteJsonStr(a.toolSummary) || "代码/文件"}`;
+    return `Parallel search (${qCount}): ${unquoteJsonStr(a.toolSummary) || "code/files"}`;
   }
   if (toolName.includes("apply_edits")) {
     const eCount = Array.isArray(a.edits) ? a.edits.length : 1;
-    return `批量编辑 (${eCount} 个文件): ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
+    return `Batch edit (${eCount} files): ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
   }
   if (toolName.includes("read_slices") || toolName.includes("quick_outline")) {
-    return `读取结构大纲/片段: ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
+    return `Read outline/slices: ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
   }
   if (toolName === "invoke_subagent") {
-    return `委派子代理 [${unquoteJsonStr(a.Role) || unquoteJsonStr(a.TypeName) || "worker"}]`;
+    return `Invoke subagent [${unquoteJsonStr(a.Role) || unquoteJsonStr(a.TypeName) || "worker"}]`;
   }
   if (toolName === "send_message") {
-    return `向协作代理发送消息 (${unquoteJsonStr(a.Recipient).slice(0, 8)})`;
+    return `Message agent (${unquoteJsonStr(a.Recipient).slice(0, 8)})`;
   }
   if (toolName === "search_web") {
-    return `联网检索: ${unquoteJsonStr(a.query).slice(0, 60)}`;
+    return `Web search: ${unquoteJsonStr(a.query).slice(0, 60)}`;
   }
   if (toolName === "memory") {
-    return `记忆系统 [${unquoteJsonStr(a.action)}${a.target ? ` -> ${unquoteJsonStr(a.target)}` : ""}]`;
+    return `Memory [${unquoteJsonStr(a.action)}${a.target ? ` -> ${unquoteJsonStr(a.target)}` : ""}]`;
   }
   if (toolName === "skill_manage") {
-    return `技能管理 [${unquoteJsonStr(a.action)} ${unquoteJsonStr(a.name)}]`.trim();
+    return `Skill manage [${unquoteJsonStr(a.action)} ${unquoteJsonStr(a.name)}]`.trim();
   }
   if (toolName === "dtodo") {
-    return `四轨待办 [${unquoteJsonStr(a.action)}]`;
+    return `Todos [${unquoteJsonStr(a.action)}]`;
   }
   if (toolName === "enter_plan_mode" || toolName === "exit_plan_mode") {
-    return toolName === "enter_plan_mode" ? "交还规划模型复核" : "提交完整升级计划";
+    return toolName === "enter_plan_mode" ? "Return to plan review" : "Submit approved plan";
   }
   if (toolName === "update_steps" || toolName === "update_focus") {
     return toolName === "update_focus"
-      ? `更新当前焦点: ${unquoteJsonStr(a.focus).slice(0, 50)}`
-      : "更新执行步骤清单";
+      ? `Update focus: ${unquoteJsonStr(a.focus).slice(0, 50)}`
+      : "Update step checklist";
   }
-  return `调用 ${toolName}`;
+  return `Call ${toolName}`;
 }
 
 function classifyContextMessage(content: string): {
@@ -388,28 +388,28 @@ function classifyContextMessage(content: string): {
   category: "memory" | "plan_review" | "mode_switch" | "task_notify" | "system";
 } {
   if (content.includes("[Memory Harness Context]")) {
-    return { label: "会话记忆快照注入", category: "memory" };
+    return { label: "Session memory snapshot", category: "memory" };
   }
   if (content.includes("[Memory Harness Delta]")) {
-    return { label: "增量记忆 / 范式注入", category: "memory" };
+    return { label: "Incremental memory / pattern injection", category: "memory" };
   }
   if (content.includes("[plan review") || content.includes("enter_plan_mode")) {
-    return { label: "阶段性规划复核", category: "plan_review" };
+    return { label: "Plan review", category: "plan_review" };
   }
   if (content.includes("Plan mode is off") || content.includes("<plan>")) {
-    return { label: "切换到执行模式 (已批准计划)", category: "mode_switch" };
+    return { label: "Switch to execution mode (approved plan)", category: "mode_switch" };
   }
   if (content.includes("<CONTEXT_SUMMARY>")) {
-    return { label: "长对话上下文压缩摘要", category: "system" };
+    return { label: "Compacted conversation summary", category: "system" };
   }
   if (
     content.includes("background task") ||
     content.includes("subagent") ||
     content.includes("A message arrives")
   ) {
-    return { label: "后台任务 / 子代理消息", category: "task_notify" };
+    return { label: "Background task / subagent message", category: "task_notify" };
   }
-  return { label: "系统上下文", category: "system" };
+  return { label: "System context", category: "system" };
 }
 
 function formatArgsPreview(args: Record<string, unknown> | undefined): string {
@@ -609,7 +609,7 @@ export function parseTrajectoryFromFile(
         lane: "input",
         stepIndex,
         turnIndex: currentTurn.turnIndex,
-        label: `第 ${currentTurn.turnIndex} 轮输入`,
+        label: `Turn ${currentTurn.turnIndex} input`,
         status: row.status || "DONE",
         offsetMs: laneOffset,
         durationMs: 250,
@@ -715,9 +715,9 @@ export function parseTrajectoryFromFile(
       const hasCalls = Array.isArray(row.tool_calls) && row.tool_calls.length > 0;
       const phaseLabel = hasCalls
         ? plannerItem.content
-          ? "说明并调用工具"
-          : "规划与调用工具"
-        : "最终回复";
+          ? "Explain & call tools"
+          : "Plan & call tools"
+        : "Final reply";
       currentTurn.events.push({
         kind: "model",
         stepIndex,

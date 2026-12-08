@@ -244,7 +244,7 @@ export function renderTranslationBlock(
   const tr = state.translations[key];
   if (!tr) return "";
   if (tr.loading) {
-    return `<div class="trans-box ${compact ? "compact" : ""}"><span class="muted">${state.uiLang === "en" ? "Translating to Chinese..." : "正在翻译为中文..."}</span></div>`;
+    return `<div class="trans-box ${compact ? "compact" : ""}"><span class="muted">${state.uiLang === "en" ? "Translating..." : "正在翻译为中文..."}</span></div>`;
   }
   if (tr.error) {
     return `<div class="trans-box error ${compact ? "compact" : ""}"><span>${esc(tr.error)}</span></div>`;
@@ -253,8 +253,8 @@ export function renderTranslationBlock(
   return `
     <div class="trans-box ${compact ? "compact" : ""}">
       <div class="trans-head">
-        <span class="pill accent">中文译文</span>
-        <button class="btn xs ghost" data-act="toggle-trans-orig" data-tkey="${esc(key)}">隐藏译文</button>
+        <span class="pill accent">Translation</span>
+        <button class="btn xs ghost" data-act="toggle-trans-orig" data-tkey="${esc(key)}">Hide</button>
       </div>
       <div class="trans-body">${esc(tr.text)}</div>
     </div>

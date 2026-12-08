@@ -20,7 +20,7 @@ import { renderSettingsTab } from "./tab-settings-guide";
 
 const state: UIState = {
   activeTab: "trace",
-  uiLang: "zh",
+  uiLang: "en",
   uiTheme: "auto",
   autoFollow: true,
   pinnedConvId: null,
@@ -246,7 +246,7 @@ async function translateByKey(tKey: string, overrideText?: string): Promise<void
   }
   const sourceText = overrideText ?? getTranslationSource(tKey);
   if (!sourceText.trim()) {
-    showToast("当前内容为空");
+    showToast("Content is empty");
     return;
   }
   state.translations[tKey] = { text: "", showOriginal: false, loading: true };
@@ -265,7 +265,7 @@ async function translateByKey(tKey: string, overrideText?: string): Promise<void
     state.translations[tKey] = {
       text: "",
       showOriginal: false,
-      error: res?.error || "翻译失败，请检查网络连接",
+      error: res?.error || "Translation failed; check your network connection",
     };
   }
   render();
@@ -281,12 +281,12 @@ function renderSessionPopover(bs: any): string {
   return `
     <div class="session-popover">
       <div class="row" style="justify-content:space-between">
-        <strong style="font-size:12px">会话与项目切换</strong>
+        <strong style="font-size:12px">Switch Session & Project</strong>
         <button class="btn xs ${state.autoFollow ? "primary" : ""}" data-act="toggle-auto-follow">
-          ${icon(state.autoFollow ? "live" : "pin", 11)} ${state.autoFollow ? "实时跟随中" : "恢复实时跟随"}
+          ${icon(state.autoFollow ? "live" : "pin", 11)} ${state.autoFollow ? "Auto-Following" : "Resume Auto-Follow"}
         </button>
       </div>
-      <div class="popover-section-label">最近主会话（点击可固定查看）</div>
+      <div class="popover-section-label">Recent Main Sessions (click to pin)</div>
       <div class="popover-list">
         ${
           sessions.length > 0
@@ -297,17 +297,17 @@ function renderSessionPopover(bs: any): string {
                   return `
                     <button class="popover-item ${isActive ? "active" : ""}" data-act="select-session" data-cid="${esc(s.conversationId)}" data-pid="${esc(s.projectId || "")}">
                       <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title || s.conversationId.slice(0, 8))}</span>
-                      <span class="pill" style="font-size:10px">${esc(s.projectName || "全局")}</span>
+                      <span class="pill" style="font-size:10px">${esc(s.projectName || "Global")}</span>
                     </button>
                   `;
                 })
                 .join("")
-            : `<div class="muted" style="padding:4px">暂未扫描到历史主会话</div>`
+            : `<div class="muted" style="padding:4px">No historical main sessions found</div>`
         }
       </div>
       ${
         projects.length > 0
-          ? `<div class="popover-section-label">切换工作区项目记忆</div>
+          ? `<div class="popover-section-label">Switch Workspace Project Memory</div>
              <div class="popover-list" style="max-height:140px">
                ${projects
                  .slice(0, 10)
@@ -337,8 +337,8 @@ function renderModals(): string {
           <div class="card-header">
             <strong>${esc(state.fullStepModal.title)}</strong>
             <div class="row">
-              ${hasEnglishContent(state.fullStepModal.body) ? `<button class="btn xs" data-act="translate-item" data-tkey="${esc(k)}">${icon("translate", 12)} 译为中文</button>` : ""}
-              <button class="btn sm" data-act="close-modal">关闭</button>
+              ${hasEnglishContent(state.fullStepModal.body) ? `<button class="btn xs" data-act="translate-item" data-tkey="${esc(k)}">${icon("translate", 12)} Translate</button>` : ""}
+              <button class="btn sm" data-act="close-modal">Close</button>
             </div>
           </div>
           <div class="modal-body">
@@ -355,19 +355,19 @@ function renderModals(): string {
       <div class="modal-backdrop" data-act="close-edit-modal">
         <div class="modal-panel">
           <div class="card-header">
-            <strong>编辑记忆条目 #${esc(state.editEntryModal.entryId)} (${esc(state.editEntryModal.track)})</strong>
-            <button class="btn sm" data-act="close-edit-modal">关闭</button>
+            <strong>Edit Memory Entry #${esc(state.editEntryModal.entryId)} (${esc(state.editEntryModal.track)})</strong>
+            <button class="btn sm" data-act="close-edit-modal">Close</button>
           </div>
-          <input class="input" id="edit-entry-summary" placeholder="一句话摘要（可选）" value="${esc(state.editEntryModal.summary)}" />
+          <input class="input" id="edit-entry-summary" placeholder="One-line summary (optional)" value="${esc(state.editEntryModal.summary)}" />
           ${
             state.editEntryModal.track === "key"
-              ? `<input class="input" id="edit-entry-branches" placeholder="适用 Git 分支（逗号分隔；留空=全部分支）" value="${esc(state.editEntryModal.branches)}" />`
+              ? `<input class="input" id="edit-entry-branches" placeholder="Git branches (comma-separated; blank = all branches)" value="${esc(state.editEntryModal.branches)}" />`
               : ""
           }
           <textarea class="textarea" id="edit-entry-content" style="min-height:150px">${esc(state.editEntryModal.content)}</textarea>
           <div class="row" style="justify-content:flex-end">
-            <button class="btn sm" data-act="close-edit-modal">取消</button>
-            <button class="btn sm primary" data-act="edit-entry-save">保存修改</button>
+            <button class="btn sm" data-act="close-edit-modal">Cancel</button>
+            <button class="btn sm primary" data-act="edit-entry-save">Save Changes</button>
           </div>
         </div>
       </div>
@@ -380,38 +380,38 @@ function renderModals(): string {
       <div class="modal-backdrop" data-act="close-create-skill">
         <div class="modal-panel">
           <div class="card-header">
-            <strong>${icon("skills", 15)} 新建标准化 Antigravity 技能</strong>
-            <button class="btn sm" data-act="close-create-skill">关闭</button>
+            <strong>${icon("skills", 15)} Create Standardized Antigravity Skill</strong>
+            <button class="btn sm" data-act="close-create-skill">Close</button>
           </div>
           <div class="grid-2">
             <div>
-              <div class="muted" style="margin-bottom:4px">技能名称（小写 kebab-case，如 api-retry）</div>
-              <input class="input" style="width:100%" id="create-skill-name" placeholder="例如 my-project-deploy" value="${esc(m.name)}" />
+              <div class="muted" style="margin-bottom:4px">Skill Name (lowercase kebab-case, e.g. api-retry)</div>
+              <input class="input" style="width:100%" id="create-skill-name" placeholder="e.g. my-project-deploy" value="${esc(m.name)}" />
             </div>
             <div>
-              <div class="muted" style="margin-bottom:4px">作用域</div>
+              <div class="muted" style="margin-bottom:4px">Scope</div>
               <select class="select" style="width:100%" id="create-skill-scope">
-                <option value="project" ${m.scope === "project" ? "selected" : ""}>当前项目 (.agents/skills)</option>
-                <option value="global" ${m.scope === "global" ? "selected" : ""}>全局共用 (~/.gemini/config/skills)</option>
+                <option value="project" ${m.scope === "project" ? "selected" : ""}>Project (.agents/skills)</option>
+                <option value="global" ${m.scope === "global" ? "selected" : ""}>Global (~/.gemini/config/skills)</option>
               </select>
             </div>
           </div>
           <div>
-            <div class="muted" style="margin-bottom:4px">触发描述（模型通过该描述自动识别何时加载此技能）</div>
-            <input class="input" style="width:100%" id="create-skill-desc" placeholder="一句话说清何时触发、能解决什么问题..." value="${esc(m.description)}" />
+            <div class="muted" style="margin-bottom:4px">Trigger Description (used by the model to decide when to load this skill)</div>
+            <input class="input" style="width:100%" id="create-skill-desc" placeholder="Describe in one sentence when to trigger and what it solves..." value="${esc(m.description)}" />
           </div>
           <div>
-            <div class="muted" style="margin-bottom:4px">预置模板</div>
+            <div class="muted" style="margin-bottom:4px">Template</div>
             <select class="select" id="create-skill-template">
-              <option value="workflow" ${m.template === "workflow" ? "selected" : ""}>分步执行工作流模板</option>
-              <option value="checklist" ${m.template === "checklist" ? "selected" : ""}>审查检查清单模板</option>
-              <option value="blank" ${m.template === "blank" ? "selected" : ""}>空白指令正文</option>
+              <option value="workflow" ${m.template === "workflow" ? "selected" : ""}>Step-by-step Workflow Template</option>
+              <option value="checklist" ${m.template === "checklist" ? "selected" : ""}>Review Checklist Template</option>
+              <option value="blank" ${m.template === "blank" ? "selected" : ""}>Blank Instruction Body</option>
             </select>
           </div>
           <textarea class="textarea mono" id="create-skill-body" style="min-height:150px">${esc(m.body)}</textarea>
           <div class="row" style="justify-content:flex-end">
-            <button class="btn sm" data-act="close-create-skill">取消</button>
-            <button class="btn sm primary" data-act="create-skill-save">${icon("check", 12)} 立即创建并生成 SKILL.md</button>
+            <button class="btn sm" data-act="close-create-skill">Cancel</button>
+            <button class="btn sm primary" data-act="create-skill-save">${icon("check", 12)} Create SKILL.md</button>
           </div>
         </div>
       </div>
@@ -424,18 +424,18 @@ function renderModals(): string {
       <div class="modal-backdrop" data-act="close-rule-modal">
         <div class="modal-panel">
           <div class="card-header">
-            <strong>${icon("rules", 15)} ${r.isNew ? "新建原生规则" : "编辑原生规则"} (${r.scope === "project" ? "当前工作区" : "全局"})</strong>
-            <button class="btn sm" data-act="close-rule-modal">关闭</button>
+            <strong>${icon("rules", 15)} ${r.isNew ? "New Native Rule" : "Edit Native Rule"} (${r.scope === "project" ? "Project" : "Global"})</strong>
+            <button class="btn sm" data-act="close-rule-modal">Close</button>
           </div>
           ${
             r.isNew
-              ? `<input class="input" id="rule-editor-filename" placeholder="规则文件名（如 coding-conventions）" value="${esc(r.fileName)}" />`
+              ? `<input class="input" id="rule-editor-filename" placeholder="Rule filename (e.g. coding-conventions)" value="${esc(r.fileName)}" />`
               : `<div class="muted mono">${esc(r.targetPath || r.fileName)}</div>`
           }
-          <textarea class="textarea mono" id="rule-editor-content" style="min-height:220px" placeholder="编写 Markdown 规则正文（建议单文件控制在 24KB 以内）...">${esc(r.content)}</textarea>
+          <textarea class="textarea mono" id="rule-editor-content" style="min-height:220px" placeholder="Write Markdown rule content (keep each file under 24KB)...">${esc(r.content)}</textarea>
           <div class="row" style="justify-content:flex-end">
-            <button class="btn sm" data-act="close-rule-modal">取消</button>
-            <button class="btn sm primary" data-act="rule-save">${icon("check", 12)} 保存规则文件</button>
+            <button class="btn sm" data-act="close-rule-modal">Cancel</button>
+            <button class="btn sm primary" data-act="rule-save">${icon("check", 12)} Save Rule File</button>
           </div>
         </div>
       </div>
@@ -468,7 +468,7 @@ function render(): void {
   const sessTitle =
     bs?.currentSessionTitle ||
     bs?.trajectory?.title ||
-    (bs?.activeConvId ? String(bs.activeConvId).slice(0, 8) : "未检测到会话");
+    (bs?.activeConvId ? String(bs.activeConvId).slice(0, 8) : "No session detected");
   const isRunning = Boolean(bs?.currentSessionRunning);
   const pendingMem = (bs?.suggestions || []).filter((s: any) => s.kind === "memory").length;
   const pendingSkills = (bs?.skills || []).filter((s: any) => s.scope === "pending").length;
@@ -481,7 +481,7 @@ function render(): void {
   const themeIco =
     state.uiTheme === "light" ? "sun" : state.uiTheme === "dark" ? "moon" : "monitor";
   const themeTitle =
-    state.uiTheme === "light" ? "明亮" : state.uiTheme === "dark" ? "深色" : "自动";
+    state.uiTheme === "light" ? "Light" : state.uiTheme === "dark" ? "Dark" : "Auto";
 
   const headerHtml = `
     <header class="topbar">
@@ -493,26 +493,26 @@ function render(): void {
         </div>
 
         <div class="session-switcher">
-          <button class="session-pill-btn" data-act="toggle-session-menu" title="跟随或切换会话与项目">
+          <button class="session-pill-btn" data-act="toggle-session-menu" title="Follow or switch session & project">
             <span class="live-dot ${dotCls}"></span>
             <span class="session-pill-title">${esc(sessTitle)}</span>
-            <span class="session-pill-proj">${esc(proj?.name || "全局")}${branch ? ` · ${esc(branch)}` : ""}</span>
+            <span class="session-pill-proj">${esc(proj?.name || "Global")}${branch ? ` · ${esc(branch)}` : ""}</span>
             ${icon("chevron", 12)}
           </button>
           ${renderSessionPopover(bs)}
         </div>
         <div class="header-actions">
-          <button class="btn icon-only" data-act="cycle-theme" title="切换外观主题：${themeTitle}">${icon(themeIco, 13)} <span style="font-size:11px">${themeTitle}</span></button>
-          <button class="btn icon-only" data-act="refresh-all" title="立即刷新">${icon("refresh", 13)}</button>
+          <button class="btn icon-only" data-act="cycle-theme" title="Theme: ${themeTitle}">${icon(themeIco, 13)} <span style="font-size:11px">${themeTitle}</span></button>
+          <button class="btn icon-only" data-act="refresh-all" title="Refresh">${icon("refresh", 13)}</button>
         </div>
       </div>
 
       <div class="tabs-bar">
-        <button class="tab-btn ${state.activeTab === "trace" ? "active" : ""}" data-act="nav-tab" data-tab="trace">${tabBadgeIcon("trace")} 轨迹透视</button>
-        <button class="tab-btn ${state.activeTab === "skills" ? "active" : ""}" data-act="nav-tab" data-tab="skills">${tabBadgeIcon("skills")} 技能工坊 ${pendingSkills > 0 ? `<span class="badge-count">${pendingSkills}</span>` : ""}</button>
-        <button class="tab-btn ${state.activeTab === "memory" ? "active" : ""}" data-act="nav-tab" data-tab="memory">${tabBadgeIcon("memory")} 记忆与规则 ${pendingMem > 0 ? `<span class="badge-count">${pendingMem}</span>` : ""}</button>
-        <button class="tab-btn ${state.activeTab === "todos" ? "active" : ""}" data-act="nav-tab" data-tab="todos">${tabBadgeIcon("todos")} 跨会话待办</button>
-        <button class="tab-btn ${state.activeTab === "settings" ? "active" : ""}" data-act="nav-tab" data-tab="settings">${tabBadgeIcon("settings")} 设置与指南</button>
+        <button class="tab-btn ${state.activeTab === "trace" ? "active" : ""}" data-act="nav-tab" data-tab="trace">${tabBadgeIcon("trace")} Trace</button>
+        <button class="tab-btn ${state.activeTab === "skills" ? "active" : ""}" data-act="nav-tab" data-tab="skills">${tabBadgeIcon("skills")} Skills ${pendingSkills > 0 ? `<span class="badge-count">${pendingSkills}</span>` : ""}</button>
+        <button class="tab-btn ${state.activeTab === "memory" ? "active" : ""}" data-act="nav-tab" data-tab="memory">${tabBadgeIcon("memory")} Memory & Rules ${pendingMem > 0 ? `<span class="badge-count">${pendingMem}</span>` : ""}</button>
+        <button class="tab-btn ${state.activeTab === "todos" ? "active" : ""}" data-act="nav-tab" data-tab="todos">${tabBadgeIcon("todos")} Todos</button>
+        <button class="tab-btn ${state.activeTab === "settings" ? "active" : ""}" data-act="nav-tab" data-tab="settings">${tabBadgeIcon("settings")} Settings & Guide</button>
       </div>
     </header>
   `;
@@ -547,12 +547,12 @@ function render(): void {
 
 function getSkillTemplateBody(tpl: string, name: string): string {
   if (tpl === "checklist") {
-    return `# ${name || "Checklist Skill"}\n\n## 触发条件\n当修改核心模块或准备提交代码时检查以下清单。\n\n## 检查清单\n1. 确认未引入与目标模块无关的变更。\n2. 运行本地构建与测试命令并校验退出码。\n3. 在回复中标明实际验证结果。\n`;
+    return `# ${name || "Checklist Skill"}\n\n## Trigger\nRun this checklist when modifying core modules or preparing a commit.\n\n## Checklist\n1. Confirm no unrelated changes were introduced.\n2. Run local build and test commands and verify exit codes.\n3. Report actual verification results in the final reply.\n`;
   }
   if (tpl === "blank") {
-    return `# ${name || "Skill Guide"}\n\n在此编写触发后执行的详细步骤与注意事项。\n`;
+    return `# ${name || "Skill Guide"}\n\nWrite detailed instructions and edge cases here.\n`;
   }
-  return `# ${name || "Workflow Skill"}\n\n## 目标\n描述该技能解决的核心问题与适用边界。\n\n## 执行步骤\n1. 先检索定位相关文件，不盲目整库扫描。\n2. 执行变更并保持最小可验证切片。\n3. 完成后运行测试验证。\n`;
+  return `# ${name || "Workflow Skill"}\n\n## Goal\nDescribe the core problem and scope this skill handles.\n\n## Steps\n1. Search and locate relevant files before scanning broadly.\n2. Apply the minimal verifiable change.\n3. Run tests to verify completion.\n`;
 }
 
 function attachListeners(): void {
@@ -673,7 +673,7 @@ function attachListeners(): void {
       state.convStack = [];
       state.sessionMenuOpen = false;
       await refreshBootstrap({ followActive: true, resetSelection: true });
-      showToast("已恢复自动实时跟随当前会话");
+      showToast("Resumed auto-following current session");
       return;
     }
 
@@ -715,13 +715,13 @@ function attachListeners(): void {
         "app_system_action",
         buildMutationArgs({ action: "update_settings", patch: { uiTheme: nextTheme } }),
       );
-      showToast(`外观已切为：${nextTheme === "light" ? "明亮" : nextTheme === "dark" ? "深色" : "自适应"}`);
+      showToast(`Theme switched to: ${nextTheme === "light" ? "Light" : nextTheme === "dark" ? "Dark" : "Auto"}`);
       return;
     }
 
     if (act === "refresh-all") {
       await refreshBootstrap();
-      showToast("已刷新");
+      showToast("Refreshed");
       return;
     }
 
@@ -845,13 +845,13 @@ function attachListeners(): void {
           parts.push(`=== TOOL CALLS ===\n${JSON.stringify(data.row.tool_calls, null, 2)}`);
         }
         state.fullStepModal = {
-          title: `步骤 #${stepIndex} 未截断全文`,
+          title: `Step #${stepIndex} Full Payload`,
           body: parts.join("\n\n") || "(empty)",
           cacheKey: `modal:${curCid}:${stepIndex}`,
         };
         render();
       } else {
-        showToast("未在 transcript_full.jsonl 中找到该步骤");
+        showToast("Step not found in transcript_full.jsonl");
       }
       return;
     }
@@ -919,7 +919,7 @@ function attachListeners(): void {
       if (res && state.bootstrap) {
         state.bootstrap.suggestions = res.suggestions;
         render();
-        showToast("已沉淀至待确认记忆建议");
+        showToast("Added to pending memory suggestions");
       }
       return;
     }
@@ -968,7 +968,7 @@ function attachListeners(): void {
         count++;
       }
       render();
-      showToast(`已翻译 ${count} 条技能说明`);
+      showToast(`Translated ${count} skill descriptions`);
       return;
     }
 
@@ -1024,7 +1024,7 @@ function attachListeners(): void {
         }
         applyBootstrapData(data);
         render();
-        showToast("新技能已创建并激活");
+        showToast("Skill created and enabled");
       }
       return;
     }
@@ -1054,7 +1054,7 @@ function attachListeners(): void {
     if (act === "skill-add-subfile" && state.selectedSkillDir) {
       const relPath =
         (document.getElementById("skill-new-subfile-name") as HTMLInputElement)?.value.trim() || "";
-      if (!relPath) return showToast("请输入子文件相对路径，如 scripts/check.py");
+      if (!relPath) return showToast("Enter subfile relative path, e.g. scripts/check.py");
       const data = await callTool(
         "app_skill_action",
         buildMutationArgs({
@@ -1071,7 +1071,7 @@ function attachListeners(): void {
         state.selectedSkillFileContent = `# ${relPath}\n`;
         applyBootstrapData(data);
         render();
-        showToast(`已新建子文件 ${relPath}`);
+        showToast(`Created subfile ${relPath}`);
       }
       return;
     }
@@ -1098,7 +1098,7 @@ function attachListeners(): void {
         state.selectedSkillFileContent = String(readRes?.content || "");
         applyBootstrapData(data);
         render();
-        showToast(`已删除 ${relPath}`);
+        showToast(`Deleted ${relPath}`);
       }
       return;
     }
@@ -1119,7 +1119,7 @@ function attachListeners(): void {
         state.selectedSkillFileContent = content;
         applyBootstrapData(data);
         render();
-        showToast("技能文件已保存");
+        showToast("Skill file saved");
       }
       return;
     }
@@ -1160,7 +1160,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已完成技能作用域迁移");
+        showToast("Skill scope migrated");
       }
       return;
     }
@@ -1180,7 +1180,7 @@ function attachListeners(): void {
         }
         applyBootstrapData(data);
         render();
-        showToast("技能已删除");
+        showToast("Skill deleted");
       }
       return;
     }
@@ -1200,7 +1200,7 @@ function attachListeners(): void {
         applyBootstrapData(data);
         state.skillSubTab = "dual";
         render();
-        showToast(targetScope === "global" ? "已派生至全局目录" : "已派生至当前项目 .agents/skills");
+        showToast(targetScope === "global" ? "Forked to global skills" : "Forked to project .agents/skills");
       }
       return;
     }
@@ -1217,7 +1217,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("技能已采纳");
+        showToast("Skill approved");
       }
       return;
     }
@@ -1240,11 +1240,11 @@ function attachListeners(): void {
         content: [
           {
             type: "text",
-            text: '请回顾我们刚才解决问题的完整方法论，使用 `skill_manage(action="create")` 为我提炼一个可复用的技能（若仅适用当前仓库选 targetScope="project"，通用流程选 targetScope="global"）。',
+            text: 'Review the workflow we just used to solve this issue and distill a reusable skill via `skill_manage(action="create")` (use targetScope="project" if repo-specific, or targetScope="global" if general-purpose).',
           },
         ],
       });
-      showToast("已发送技能提炼指令到对话");
+      showToast("Sent skill distillation prompt to chat");
       return;
     }
 
@@ -1303,7 +1303,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast(act === "sug-approve-rule" ? "已直接写入原生规则文件" : "已采纳写入记忆");
+        showToast(act === "sug-approve-rule" ? "Saved directly as native rule file" : "Approved and saved to memory");
       }
       return;
     }
@@ -1376,7 +1376,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已提炼写入 KEY.md");
+        showToast("Distilled into KEY.md");
       }
       return;
     }
@@ -1385,7 +1385,7 @@ function attachListeners(): void {
       const track = btn.dataset.track || "key";
       const content =
         (document.getElementById(`add-${track}-content`) as HTMLInputElement)?.value.trim() || "";
-      if (!content) return showToast("请输入内容");
+      if (!content) return showToast("Enter content");
       const summary =
         (document.getElementById(`add-${track}-summary`) as HTMLInputElement)?.value.trim() || "";
       const branches =
@@ -1399,7 +1399,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已保存记忆条目");
+        showToast("Memory entry saved");
       }
       return;
     }
@@ -1450,7 +1450,7 @@ function attachListeners(): void {
         state.editEntryModal = null;
         applyBootstrapData(data);
         render();
-        showToast("修改已保存");
+        showToast("Changes saved");
       }
       return;
     }
@@ -1487,7 +1487,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast(btn.dataset.from === "key" ? "已升格为全局 MEMORY.md" : "已转为当前项目 KEY.md");
+        showToast(btn.dataset.from === "key" ? "Promoted to global MEMORY.md" : "Moved to project KEY.md");
       }
       return;
     }
@@ -1500,7 +1500,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已切换项目存储模式");
+        showToast("Switched project storage mode");
       }
       return;
     }
@@ -1513,7 +1513,7 @@ function attachListeners(): void {
         buildMutationArgs({ action: "git_sync", push: btn.dataset.push === "1", remoteUrl }),
       );
       if (data) {
-        state.lastSyncMessage = data.syncResult?.message || "完成";
+        state.lastSyncMessage = data.syncResult?.message || "Done";
         applyBootstrapData(data);
         render();
       }
@@ -1531,7 +1531,7 @@ function attachListeners(): void {
         targetPath: found ? found.filePath : undefined,
         scope,
         fileName: found ? found.name : "",
-        content: found ? found.content : "# 规则说明\n\n在此编写 Antigravity 原生规则正文。\n",
+        content: found ? found.content : "# Rule Guide\n\nWrite Antigravity native rule content here.\n",
         isNew: !found,
       };
       render();
@@ -1564,7 +1564,7 @@ function attachListeners(): void {
         state.ruleEditorModal = null;
         applyBootstrapData(data);
         render();
-        showToast("原生规则已保存");
+        showToast("Native rule saved");
       }
       return;
     }
@@ -1581,7 +1581,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已删除规则文件");
+        showToast("Rule file deleted");
       }
       return;
     }
@@ -1599,7 +1599,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已复制到目标规则目录");
+        showToast("Copied to target rules directory");
       }
       return;
     }
@@ -1618,7 +1618,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已导出为原生 .md 规则文件");
+        showToast("Exported as native .md rule file");
       }
       return;
     }
@@ -1636,7 +1636,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("已导入至零污染记忆文件");
+        showToast("Imported into clean memory file");
       }
       return;
     }
@@ -1657,7 +1657,7 @@ function attachListeners(): void {
     if (act === "todo-add") {
       const text =
         (document.getElementById("todo-add-text") as HTMLInputElement)?.value.trim() || "";
-      if (!text) return showToast("请输入待办内容");
+      if (!text) return showToast("Enter todo text");
       const quadrant =
         (document.getElementById("todo-add-quad") as HTMLSelectElement)?.value || "q2";
       const due = (document.getElementById("todo-add-due") as HTMLInputElement)?.value || "";
@@ -1721,7 +1721,7 @@ function attachListeners(): void {
       if (data) {
         applyBootstrapData(data);
         render();
-        showToast("设置已保存并热生效");
+        showToast("Settings saved and applied");
       }
       return;
     }
@@ -1735,10 +1735,10 @@ function attachListeners(): void {
         buildMutationArgs({ action: "export_backup", outputPath }),
       );
       if (data) {
-        state.lastBackupReport = data.backupReport?.message || "导出完成";
+        state.lastBackupReport = data.backupReport?.message || "Export complete";
         applyBootstrapData(data);
         render();
-        showToast("备份已导出");
+        showToast("Backup exported");
       }
       return;
     }
@@ -1746,16 +1746,16 @@ function attachListeners(): void {
     if (act === "import-backup") {
       const sourcePath =
         (document.getElementById("backup-import-path") as HTMLInputElement)?.value.trim() || "";
-      if (!sourcePath) return showToast("请输入备份文件或目录路径");
+      if (!sourcePath) return showToast("Enter backup file or directory path");
       const data = await callTool(
         "app_system_action",
         buildMutationArgs({ action: "import_backup", sourcePath }),
       );
       if (data) {
-        state.lastBackupReport = data.importReport?.message || "导入完成";
+        state.lastBackupReport = data.importReport?.message || "Import complete";
         applyBootstrapData(data);
         render();
-        showToast("已合并导入");
+        showToast("Backup imported and merged");
       }
       return;
     }
@@ -1763,7 +1763,7 @@ function attachListeners(): void {
     if (act === "copy-prompt-chip" && btn.dataset.text) {
       try {
         await navigator.clipboard.writeText(btn.dataset.text);
-        showToast("已复制到剪贴板");
+        showToast("Copied to clipboard");
       } catch {
         showToast(btn.dataset.text);
       }
@@ -1772,7 +1772,7 @@ function attachListeners(): void {
 
     if (act === "send-prompt-chip" && btn.dataset.text) {
       await app.sendMessage({ role: "user", content: [{ type: "text", text: btn.dataset.text }] });
-      showToast("已发送指令到对话");
+      showToast("Prompt sent to conversation");
       return;
     }
 
@@ -1785,7 +1785,7 @@ function attachListeners(): void {
           params: { tabType: "fileView", uri },
         });
       } catch {
-        showToast("当前宿主窗口不支持一键侧栏打开文件");
+        showToast("Current host window does not support opening files in side pane");
       }
     }
   });

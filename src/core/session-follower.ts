@@ -743,7 +743,7 @@ export async function resolveFocusedConversation(
   const fallbackProj = fallbackWs ? resolveProjectIdentity(fallbackWs, dataDir) : null;
   return {
     activeConvId: "",
-    activeConvTitle: "暂无会话",
+    activeConvTitle: "No active session",
     currentSessionConvId: "",
     isRunning: false,
     workspacePath: fallbackProj?.path || fallbackWs,

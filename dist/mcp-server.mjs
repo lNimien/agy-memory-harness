@@ -205,7 +205,7 @@ var DEFAULT_SETTINGS = {
   directWriteMemory: false,
   gitSyncEnabled: false,
   injectRecentProjectLog: true,
-  uiLang: "zh",
+  uiLang: "en",
   uiTheme: "auto",
   translationEndpoint: "",
   translationApiKey: "",
@@ -1123,12 +1123,12 @@ function promoteOrDemoteMemoryEntry(dataDir, input) {
   const toTrack = input.fromTrack === "key" ? "memory" : "key";
   const meta = input.projectMeta || (input.workspacePath ? resolveProjectIdentity(input.workspacePath, dataDir) : null);
   if (!meta) {
-    return { ok: false, toTrack, message: "\u9700\u8981\u7ED1\u5B9A\u5F53\u524D\u9879\u76EE\u5DE5\u4F5C\u533A\u624D\u80FD\u5728\u9879\u76EE\u4E0E\u5168\u5C40\u95F4\u8FC1\u79FB\u8BB0\u5FC6\u3002" };
+    return { ok: false, toTrack, message: "Bind an active project workspace to migrate memory between project and global." };
   }
   const { entries } = readTrackEntries(input.fromTrack, dataDir, { projectMeta: meta });
   const targetEntry = entries.find((e) => e.id === input.entryId);
   if (!targetEntry) {
-    return { ok: false, toTrack, message: `\u672A\u627E\u5230\u6761\u76EE ${input.entryId}` };
+    return { ok: false, toTrack, message: `Entry ${input.entryId} not found` };
   }
   const addRes = addTrackEntry(toTrack, dataDir, {
     content: targetEntry.body,
@@ -1143,7 +1143,7 @@ function promoteOrDemoteMemoryEntry(dataDir, input) {
   return {
     ok: true,
     toTrack,
-    message: toTrack === "memory" ? `\u5DF2\u5C06 #${input.entryId} \u63D0\u5347\u4E3A\u5168\u5C40\u516C\u77E5 (MEMORY.md)${addRes.deduplicated ? "\uFF08\u4E0E\u5DF2\u6709\u5168\u5C40\u8BB0\u5FC6\u5408\u5E76\u53BB\u91CD\uFF09" : ""}` : `\u5DF2\u5C06 #${input.entryId} \u4E0B\u6C89\u4E3A\u9879\u76EE\u300C${meta.name}\u300D\u4E13\u5C5E\u8BB0\u5FC6 (KEY.md)${addRes.deduplicated ? "\uFF08\u4E0E\u5DF2\u6709\u9879\u76EE\u8BB0\u5FC6\u5408\u5E76\u53BB\u91CD\uFF09" : ""}`
+    message: toTrack === "memory" ? `Promoted #${input.entryId} to global shared memory (MEMORY.md)${addRes.deduplicated ? " (merged with existing global memory)" : ""}` : `Moved #${input.entryId} to project "${meta.name}" memory (KEY.md)${addRes.deduplicated ? " (merged with existing project memory)" : ""}`
   };
 }
 function listDailyLogDates(dataDir) {
@@ -1380,7 +1380,7 @@ function exportMemoryBundle(dataDir, opts) {
       projects: projectsOut.length,
       todos: totalTodos
     },
-    message: `\u5DF2\u5BFC\u51FA\u5907\u4EFD\u81F3 ${outputPath}\uFF08\u5168\u5C40 ${memEntries.length + userEntries.length} \u6761\u3001${projectsOut.length} \u4E2A\u9879\u76EE\u3001${totalTodos} \u9879\u5F85\u529E\uFF09`
+    message: `Backup exported to ${outputPath} (global: ${memEntries.length + userEntries.length}, projects: ${projectsOut.length}, todos: ${totalTodos})`
   };
 }
 function importEntriesIntoTrack(filePath, track, dataDir, opts) {
@@ -1569,7 +1569,7 @@ function importMemoryBundle(input) {
     message: ""
   };
   if (!input.sourcePath.trim() || !fs5.existsSync(resolved)) {
-    report.message = `\u672A\u627E\u5230\u5907\u4EFD\u6587\u4EF6\u6216\u76EE\u5F55\uFF1A${resolved}`;
+    report.message = `Backup file or directory not found: ${resolved}`;
     return report;
   }
   const st = fs5.statSync(resolved);
@@ -1577,24 +1577,24 @@ function importMemoryBundle(input) {
     try {
       const raw = JSON.parse(fs5.readFileSync(resolved, "utf8"));
       if (!raw || raw.schemaVersion !== 1 || !raw.global) {
-        report.message = "\u65E0\u6548\u7684 JSON \u8BB0\u5FC6\u5907\u4EFD\u683C\u5F0F\uFF08\u9700\u8981 schemaVersion: 1\uFF09";
+        report.message = "Invalid JSON memory backup format (requires schemaVersion: 1)";
         return report;
       }
       importJsonBundle(raw, input.dataDir, input.activeWorkspacePath || null, report);
       report.ok = true;
     } catch (err) {
-      report.message = `\u8BFB\u53D6 JSON \u5907\u4EFD\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`;
+      report.message = `Failed to read JSON backup: ${err instanceof Error ? err.message : String(err)}`;
       return report;
     }
   } else if (st.isDirectory()) {
     importMarkdownDir(resolved, input.dataDir, input.activeWorkspacePath || null, report);
     report.ok = true;
   } else {
-    report.message = `\u4E0D\u652F\u6301\u7684\u8DEF\u5F84\u7C7B\u578B\uFF1A${resolved}`;
+    report.message = `Unsupported path type: ${resolved}`;
     return report;
   }
   const c = report.imported;
-  report.message = `\u5BFC\u5165\u5B8C\u6210\uFF1AUSER +${c.user} \xB7 MEMORY +${c.memory} \xB7 KEY +${c.key} \xB7 \u5F85\u529E +${c.todos} \xB7 \u5EFA\u8BAE +${c.suggestions}` + (report.skippedDuplicate > 0 ? `\uFF08\u8DF3\u8FC7 ${report.skippedDuplicate} \u6761\u91CD\u590D\u9879\uFF09` : "");
+  report.message = `Import complete: USER +${c.user} \xB7 MEMORY +${c.memory} \xB7 KEY +${c.key} \xB7 Todos +${c.todos} \xB7 Suggestions +${c.suggestions}` + (report.skippedDuplicate > 0 ? ` (${report.skippedDuplicate} duplicates skipped)` : "");
   return report;
 }
 
@@ -1995,7 +1995,7 @@ function assertInsideRoot(rootDir, candidate) {
 function saveNativeRule(input) {
   const body = (input.content || "").trimEnd();
   if (!body.trim()) {
-    return { ok: false, message: "\u89C4\u5219\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" };
+    return { ok: false, message: "Rule content cannot be empty" };
   }
   const geminiConfig = getGeminiConfigDir();
   const home = getHomeDir();
@@ -2004,7 +2004,7 @@ function saveNativeRule(input) {
     const allowedRoots = [];
     if (input.scope === "project") {
       if (!input.workspacePath?.trim()) {
-        return { ok: false, message: "\u7F16\u8F91\u9879\u76EE\u89C4\u5219\u9700\u8981\u5148\u7ED1\u5B9A\u5DE5\u4F5C\u533A\u76EE\u5F55" };
+        return { ok: false, message: "Bind a workspace directory before editing project rules" };
       }
       const ws = canonicalizePath(input.workspacePath);
       const gitRoot = detectGitRoot(ws);
@@ -2022,16 +2022,16 @@ function saveNativeRule(input) {
       }
     });
     if (!inside) {
-      return { ok: false, message: `\u62D2\u7EDD\u5199\u5165\u8D8A\u754C\u8DEF\u5F84\uFF1A${resolved}` };
+      return { ok: false, message: `Refused to write outside allowed path: ${resolved}` };
     }
     atomicWriteTextSync(resolved, body + "\n");
-    return { ok: true, filePath: resolved, message: `\u5DF2\u4FDD\u5B58\u89C4\u5219 ${path7.basename(resolved)}` };
+    return { ok: true, filePath: resolved, message: `Saved rule ${path7.basename(resolved)}` };
   }
   const slug = slugifyRuleName(input.fileName || "custom-rule");
   let baseDir;
   if (input.scope === "project") {
     if (!input.workspacePath?.trim()) {
-      return { ok: false, message: "\u521B\u5EFA\u9879\u76EE\u89C4\u5219\u9700\u8981\u5F53\u524D\u4F1A\u8BDD\u6709\u5DE5\u4F5C\u533A\u8DEF\u5F84" };
+      return { ok: false, message: "Creating a project rule requires an active workspace path" };
     }
     baseDir = path7.join(canonicalizePath(input.workspacePath), ".agents", "rules");
   } else {
@@ -2043,17 +2043,17 @@ function saveNativeRule(input) {
   return {
     ok: true,
     filePath: dest,
-    message: `\u5DF2\u4FDD\u5B58\u81F3${input.scope === "project" ? "\u5F53\u524D\u9879\u76EE" : "\u5168\u5C40"}\u539F\u751F\u89C4\u5219 (${path7.basename(dest)})`
+    message: `Saved to ${input.scope === "project" ? "project" : "global"} native rules (${path7.basename(dest)})`
   };
 }
 function deleteNativeRule(input) {
   const target = path7.resolve(input.filePath);
   if (!fs7.existsSync(target)) {
-    return { ok: false, message: "\u672A\u627E\u5230\u76EE\u6807\u89C4\u5219\u6587\u4EF6" };
+    return { ok: false, message: "Target rule file not found" };
   }
   const allowedDir = input.scope === "project" ? input.workspacePath?.trim() ? path7.join(canonicalizePath(input.workspacePath), ".agents", "rules") : null : path7.join(getGeminiConfigDir(), "rules");
   if (!allowedDir) {
-    return { ok: false, message: "\u7F3A\u5C11\u5DE5\u4F5C\u533A\u8DEF\u5F84\uFF0C\u65E0\u6CD5\u6821\u9A8C\u89C4\u5219\u5F52\u5C5E" };
+    return { ok: false, message: "Workspace path missing; cannot verify rule ownership" };
   }
   let resolvedTarget;
   try {
@@ -2061,18 +2061,18 @@ function deleteNativeRule(input) {
   } catch {
     return {
       ok: false,
-      message: "\u4EC5\u5141\u8BB8\u5220\u9664 .agents/rules/*.md \u6216 ~/.gemini/config/rules/*.md \u4E0B\u7684\u72EC\u7ACB\u89C4\u5219\u6587\u4EF6\uFF0C\u6839 AGENTS.md \u53D7\u4FDD\u62A4\u3002"
+      message: "Only standalone rule files under .agents/rules/*.md or ~/.gemini/config/rules/*.md can be deleted; root AGENTS.md is protected."
     };
   }
   fs7.rmSync(resolvedTarget, { force: true });
-  return { ok: true, message: `\u5DF2\u5220\u9664\u89C4\u5219 ${path7.basename(target)}` };
+  return { ok: true, message: `Deleted rule ${path7.basename(target)}` };
 }
 function migrateNativeRuleScope(input) {
   if (input.fromScope === input.toScope) {
-    return { ok: false, message: "\u6E90\u4F5C\u7528\u57DF\u4E0E\u76EE\u6807\u4F5C\u7528\u57DF\u76F8\u540C" };
+    return { ok: false, message: "Source and target scopes are identical" };
   }
   if (!fs7.existsSync(input.filePath)) {
-    return { ok: false, message: `\u672A\u627E\u5230\u6E90\u6587\u4EF6\uFF1A${input.filePath}` };
+    return { ok: false, message: `Source file not found: ${input.filePath}` };
   }
   const content = fs7.readFileSync(input.filePath, "utf8");
   const baseName = path7.basename(input.filePath, ".md");
@@ -2096,7 +2096,7 @@ function migrateNativeRuleScope(input) {
   return {
     ok: true,
     destPath: saved.filePath,
-    message: `${removedSrc ? "\u5DF2\u8FC1\u79FB" : "\u5DF2\u590D\u5236"}\u539F\u751F\u89C4\u5219\u81F3${input.toScope === "project" ? "\u5F53\u524D\u9879\u76EE (.agents/rules)" : "\u5168\u5C40 (~/.gemini/config/rules)"}`
+    message: `${removedSrc ? "Moved" : "Copied"} native rule to ${input.toScope === "project" ? "project (.agents/rules)" : "global (~/.gemini/config/rules)"}`
   };
 }
 function exportMemoryEntryToNativeRule(dataDir, input) {
@@ -2104,14 +2104,14 @@ function exportMemoryEntryToNativeRule(dataDir, input) {
   const { entries } = readTrackEntries(input.track, dataDir, { projectMeta });
   const entry = entries.find((e) => e.id === input.entryId);
   if (!entry) {
-    return { ok: false, message: `\u672A\u5728 ${input.track} \u8F68\u9053\u627E\u5230\u8BB0\u5FC6 [${input.entryId}]` };
+    return { ok: false, message: `Memory [${input.entryId}] not found in ${input.track} track` };
   }
   const slug = slugifyRuleName(input.ruleSlug || `mh-${input.track}-${entry.id}`);
   const title = entry.summary || `Memory Rule (${entry.id})`;
   const md = [
     `# ${title}`,
     "",
-    entry.branches?.length ? `> \u9002\u7528\u5206\u652F: ${entry.branches.join(", ")}` : "",
+    entry.branches?.length ? `> Branches: ${entry.branches.join(", ")}` : "",
     entry.body.trim()
   ].filter((l, idx, arr) => l !== "" || idx > 0 && arr[idx - 1] !== "").join("\n");
   return saveNativeRule({
@@ -2123,10 +2123,10 @@ function exportMemoryEntryToNativeRule(dataDir, input) {
 }
 function importNativeRuleToCleanMemory(dataDir, input) {
   if (!fs7.existsSync(input.filePath)) {
-    return { ok: false, message: `\u672A\u627E\u5230\u89C4\u5219\u6587\u4EF6\uFF1A${input.filePath}` };
+    return { ok: false, message: `Rule file not found: ${input.filePath}` };
   }
   const raw = fs7.readFileSync(input.filePath, "utf8").trim();
-  if (!raw) return { ok: false, message: "\u89C4\u5219\u6587\u4EF6\u5185\u5BB9\u4E3A\u7A7A" };
+  if (!raw) return { ok: false, message: "Rule file content is empty" };
   const firstHeading = /^#\s+(.+)$/m.exec(raw)?.[1]?.trim() || path7.basename(input.filePath, ".md");
   const added = addTrackEntry(input.targetTrack, dataDir, {
     content: raw,
@@ -2145,7 +2145,7 @@ function importNativeRuleToCleanMemory(dataDir, input) {
   return {
     ok: true,
     entryId: added.entry.id,
-    message: `\u5DF2\u5C06\u539F\u751F\u89C4\u5219\u5BFC\u5165\u96F6\u6C61\u67D3\u8BB0\u5FC6 (${input.targetTrack.toUpperCase()} [${added.entry.id}])${removed ? " \u5E76\u79FB\u9664\u4E86\u539F\u89C4\u5219\u6587\u4EF6" : ""}`
+    message: `Imported native rule into clean memory (${input.targetTrack.toUpperCase()} [${added.entry.id}])${removed ? " and removed original rule file" : ""}`
   };
 }
 
@@ -2673,7 +2673,7 @@ async function resolveFocusedConversation(dataDir, opts) {
   const fallbackProj = fallbackWs ? resolveProjectIdentity(fallbackWs, dataDir) : null;
   return {
     activeConvId: "",
-    activeConvTitle: "\u6682\u65E0\u4F1A\u8BDD",
+    activeConvTitle: "No active session",
     currentSessionConvId: "",
     isRunning: false,
     workspacePath: fallbackProj?.path || fallbackWs,
@@ -2975,34 +2975,34 @@ function createDirectSkill(dataDir, input) {
   if (!isValidSkillName(name)) {
     return {
       ok: false,
-      message: `\u6280\u80FD\u76EE\u5F55\u540D '${name}' \u4E0D\u5408\u6CD5\uFF1A\u8BF7\u4F7F\u7528\u5C0F\u5199\u5B57\u6BCD\u3001\u6570\u5B57\u548C\u8FDE\u5B57\u7B26 (kebab-case)\uFF0C\u4F8B\u5982 release-check`
+      message: `Invalid skill folder name '${name}': use lowercase letters, digits, and hyphens (kebab-case), e.g. release-check`
     };
   }
   const desc = (input.description || "").replace(/\s+/g, " ").trim();
   if (!desc) {
-    return { ok: false, message: "\u8BF7\u586B\u5199\u89E6\u53D1\u63CF\u8FF0 description\uFF08Agent \u6839\u636E\u5B83\u5224\u65AD\u662F\u5426\u542F\u7528\u6B64\u6280\u80FD\uFF09" };
+    return { ok: false, message: "Please provide a trigger description (the agent uses it to decide when to load this skill)" };
   }
   const roots = getSkillRoots(dataDir, input.workspacePath);
   const baseDir = input.scope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   if (!baseDir) {
-    return { ok: false, message: "\u521B\u5EFA\u9879\u76EE\u4E13\u5C5E\u6280\u80FD\u9700\u8981\u5F53\u524D\u4F1A\u8BDD\u5DF2\u7ED1\u5B9A\u5DE5\u4F5C\u533A\u76EE\u5F55\u3002" };
+    return { ok: false, message: "Creating a project skill requires an active workspace directory." };
   }
   const skillDir = path9.join(baseDir, name);
   const disabledDir = input.scope === "project" && roots.projectDisabledDir ? path9.join(roots.projectDisabledDir, name) : input.scope === "global" ? path9.join(roots.globalDisabledDir, name) : "";
   if (fs9.existsSync(path9.join(skillDir, "SKILL.md")) || disabledDir && fs9.existsSync(disabledDir)) {
     return {
       ok: false,
-      message: `\u76EE\u6807\u4F5C\u7528\u57DF\u5DF2\u5B58\u5728\u540C\u540D\u6280\u80FD '${name}'`
+      message: `A skill named '${name}' already exists in target scope`
     };
   }
   const cleanBody = input.body?.trim() || `# ${name}
 
-## \u9002\u7528\u573A\u666F
+## When to Use
 - ${desc}
 
-## \u6267\u884C\u6B65\u9AA4
-1. \u5148\u68C0\u67E5\u524D\u7F6E\u6761\u4EF6\u4E0E\u76EE\u6807\u6587\u4EF6
-2. \u6267\u884C\u6807\u51C6\u6D41\u7A0B\u5E76\u9A8C\u8BC1\u7ED3\u679C
+## Steps
+1. Check prerequisites and target files first
+2. Run the standard workflow and verify results
 `;
   const skillMd = [
     "---",
@@ -3026,7 +3026,7 @@ function createDirectSkill(dataDir, input) {
     ok: true,
     skillDir,
     skillFile,
-    message: `\u5DF2\u65B0\u5EFA${input.scope === "project" ? "\u5F53\u524D\u9879\u76EE (.agents/skills)" : "\u5168\u5C40 (~/.gemini/config/skills)"}\u6280\u80FD '${name}'`
+    message: `Created ${input.scope === "project" ? "project (.agents/skills)" : "global (~/.gemini/config/skills)"} skill '${name}'`
   };
 }
 function deleteUserSkill(dataDir, input) {
@@ -3038,7 +3038,7 @@ function deleteUserSkill(dataDir, input) {
   const activeRoot = input.scope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   const disabledRoot = input.scope === "project" ? roots.projectDisabledDir : roots.globalDisabledDir;
   if (!activeRoot) {
-    return { ok: false, message: "\u7F3A\u5C11\u5DE5\u4F5C\u533A\u8DEF\u5F84\uFF0C\u65E0\u6CD5\u5B9A\u4F4D\u9879\u76EE\u6280\u80FD" };
+    return { ok: false, message: "Workspace path missing; cannot locate project skills" };
   }
   const candidates = [path9.join(activeRoot, name)];
   if (disabledRoot) candidates.push(path9.join(disabledRoot, name));
@@ -3050,29 +3050,29 @@ function deleteUserSkill(dataDir, input) {
     }
   }
   if (!deleted) {
-    return { ok: false, message: `\u672A\u627E\u5230\u6280\u80FD '${name}'` };
+    return { ok: false, message: `Skill '${name}' not found` };
   }
   return {
     ok: true,
-    message: `\u5DF2\u5220\u9664${input.scope === "project" ? "\u9879\u76EE" : "\u5168\u5C40"}\u6280\u80FD '${name}'`
+    message: `Deleted ${input.scope === "project" ? "project" : "global"} skill '${name}'`
   };
 }
 function forkSkillToScope(dataDir, input) {
   const finalName = (input.newName || input.name).trim();
   if (!isValidSkillName(finalName)) return { ok: false, message: `Invalid skill name: ${finalName}` };
   if (!input.sourceDirPath || !fs9.existsSync(path9.join(input.sourceDirPath, "SKILL.md"))) {
-    return { ok: false, message: `\u672A\u627E\u5230\u6E90\u6280\u80FD\u76EE\u5F55\uFF1A${input.sourceDirPath}` };
+    return { ok: false, message: `Source skill directory not found: ${input.sourceDirPath}` };
   }
   const roots = getSkillRoots(dataDir, input.workspacePath);
   const baseDir = input.targetScope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   if (!baseDir) {
-    return { ok: false, message: "\u9700\u8981\u7ED1\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u9879\u76EE\u8DEF\u5F84\u624D\u80FD\u6D3E\u751F\u4E3A\u9879\u76EE\u4E13\u5C5E\u6280\u80FD\u3002" };
+    return { ok: false, message: "Bind an active project workspace path to fork as a project skill." };
   }
   const destDir = path9.join(baseDir, finalName);
   if (fs9.existsSync(destDir)) {
     return {
       ok: false,
-      message: `\u76EE\u6807\u4F5C\u7528\u57DF\u5DF2\u5B58\u5728\u540C\u540D\u6280\u80FD '${finalName}'`
+      message: `A skill named '${finalName}' already exists in target scope`
     };
   }
   fs9.mkdirSync(baseDir, { recursive: true });
@@ -3080,27 +3080,27 @@ function forkSkillToScope(dataDir, input) {
   return {
     ok: true,
     destDir,
-    message: `\u5DF2\u6D3E\u751F '${finalName}' \u5230${input.targetScope === "project" ? "\u5F53\u524D\u9879\u76EE (.agents/skills)" : "\u5168\u5C40 (~/.gemini/config/skills)"}`
+    message: `Forked '${finalName}' to ${input.targetScope === "project" ? "project (.agents/skills)" : "global (~/.gemini/config/skills)"}`
   };
 }
 function manageSkillSubfile(skillDir, relPath, action, content = "") {
   const cleanRel = relPath.trim().replace(/^[/\\]+/, "").replace(/\\/g, "/");
   if (!cleanRel) {
-    return { ok: false, relPath: cleanRel, message: "\u6587\u4EF6\u540D\u4E0D\u80FD\u4E3A\u7A7A" };
+    return { ok: false, relPath: cleanRel, message: "Filename cannot be empty" };
   }
   const target = assertInsideSkillDir(skillDir, cleanRel);
   if (action === "delete") {
     if (cleanRel === "SKILL.md") {
-      return { ok: false, relPath: cleanRel, message: "\u4E0D\u80FD\u5220\u9664\u4E3B\u6587\u4EF6 SKILL.md\uFF0C\u5982\u9700\u79FB\u9664\u8BF7\u5220\u9664\u6574\u4E2A\u6280\u80FD\u3002" };
+      return { ok: false, relPath: cleanRel, message: "Cannot delete main SKILL.md; delete the entire skill instead." };
     }
     if (fs9.existsSync(target)) {
       fs9.rmSync(target, { force: true });
-      return { ok: true, relPath: cleanRel, message: `\u5DF2\u5220\u9664\u5B50\u6587\u4EF6 ${cleanRel}` };
+      return { ok: true, relPath: cleanRel, message: `Deleted subfile ${cleanRel}` };
     }
-    return { ok: false, relPath: cleanRel, message: `\u672A\u627E\u5230\u5B50\u6587\u4EF6 ${cleanRel}` };
+    return { ok: false, relPath: cleanRel, message: `Subfile ${cleanRel} not found` };
   }
   writeSkillTextFile(skillDir, cleanRel, content);
-  return { ok: true, relPath: cleanRel, message: `\u5DF2\u4FDD\u5B58 ${cleanRel}` };
+  return { ok: true, relPath: cleanRel, message: `Saved ${cleanRel}` };
 }
 function assertInsideSkillDir(skillDir, relPath) {
   const root = path9.resolve(skillDir);
@@ -3254,7 +3254,7 @@ async function translateText(rawText, dataDir, opts) {
   if (!trimmed) {
     return { ok: true, translated: "", cached: true, provider: "passthrough" };
   }
-  const truncatedSuffix = trimmed.length > MAX_INPUT_CHARS ? "\n\n\u2026(\u6587\u672C\u8FC7\u957F\uFF0C\u5DF2\u622A\u53D6\u524D 12,000 \u5B57\u7FFB\u8BD1)" : "";
+  const truncatedSuffix = trimmed.length > MAX_INPUT_CHARS ? "\n\n...(text too long; translated first 12,000 characters)" : "";
   const clipped = trimmed.slice(0, MAX_INPUT_CHARS);
   const settings = loadSettings(dataDir);
   const useCustom = Boolean(settings.translationEndpoint);
@@ -3311,7 +3311,7 @@ async function translateText(rawText, dataDir, opts) {
       translated: "",
       cached: false,
       provider: useCustom ? "custom" : "builtin",
-      error: `\u7FFB\u8BD1\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF08${msg}\uFF09\uFF1B\u53EF\u5728\u8BBE\u7F6E\u9875\u914D\u7F6E\u81EA\u5B9A\u4E49\u517C\u5BB9\u63A5\u53E3\u6216\u68C0\u67E5\u7F51\u7EDC\u3002`
+      error: `Translation service temporarily unavailable (${msg}); configure a custom endpoint in Settings or check your network.`
     };
   }
 }
@@ -3371,76 +3371,76 @@ function summarizeToolCall(toolName, args) {
     const s = a.StartLine ?? "";
     const e = a.EndLine ?? "";
     const range = s || e ? ` (L${s || 1}-${e || "?"})` : "";
-    return `\u8BFB\u53D6\u6587\u4EF6 ${f}${range}`;
+    return `Read file ${f}${range}`;
   }
   if (toolName === "edit_file" || toolName === "replace_file_content" || toolName === "multi_replace_file_content") {
-    return `\u7F16\u8F91\u6587\u4EF6 ${base(a.Path || a.TargetFile)}`;
+    return `Edit file ${base(a.Path || a.TargetFile)}`;
   }
   if (toolName === "write_file" || toolName === "write_to_file") {
-    return `\u5199\u5165\u6587\u4EF6 ${base(a.Path || a.TargetFile)}`;
+    return `Write file ${base(a.Path || a.TargetFile)}`;
   }
   if (toolName === "run_command") {
     const cmd = unquoteJsonStr(a.CommandLine || a.command).slice(0, 64);
     const sum = unquoteJsonStr(a.toolSummary);
-    return sum ? `${sum} \xB7 ${cmd}` : `\u6267\u884C\u547D\u4EE4: ${cmd}`;
+    return sum ? `${sum} \xB7 ${cmd}` : `Run command: ${cmd}`;
   }
   if (toolName.includes("batch_search")) {
     const qCount = Array.isArray(a.queries) ? a.queries.length : 1;
-    return `\u5E76\u884C\u68C0\u7D22 (${qCount} \u9879): ${unquoteJsonStr(a.toolSummary) || "\u4EE3\u7801/\u6587\u4EF6"}`;
+    return `Parallel search (${qCount}): ${unquoteJsonStr(a.toolSummary) || "code/files"}`;
   }
   if (toolName.includes("apply_edits")) {
     const eCount = Array.isArray(a.edits) ? a.edits.length : 1;
-    return `\u6279\u91CF\u7F16\u8F91 (${eCount} \u4E2A\u6587\u4EF6): ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
+    return `Batch edit (${eCount} files): ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
   }
   if (toolName.includes("read_slices") || toolName.includes("quick_outline")) {
-    return `\u8BFB\u53D6\u7ED3\u6784\u5927\u7EB2/\u7247\u6BB5: ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
+    return `Read outline/slices: ${unquoteJsonStr(a.toolSummary) || ""}`.trim();
   }
   if (toolName === "invoke_subagent") {
-    return `\u59D4\u6D3E\u5B50\u4EE3\u7406 [${unquoteJsonStr(a.Role) || unquoteJsonStr(a.TypeName) || "worker"}]`;
+    return `Invoke subagent [${unquoteJsonStr(a.Role) || unquoteJsonStr(a.TypeName) || "worker"}]`;
   }
   if (toolName === "send_message") {
-    return `\u5411\u534F\u4F5C\u4EE3\u7406\u53D1\u9001\u6D88\u606F (${unquoteJsonStr(a.Recipient).slice(0, 8)})`;
+    return `Message agent (${unquoteJsonStr(a.Recipient).slice(0, 8)})`;
   }
   if (toolName === "search_web") {
-    return `\u8054\u7F51\u68C0\u7D22: ${unquoteJsonStr(a.query).slice(0, 60)}`;
+    return `Web search: ${unquoteJsonStr(a.query).slice(0, 60)}`;
   }
   if (toolName === "memory") {
-    return `\u8BB0\u5FC6\u7CFB\u7EDF [${unquoteJsonStr(a.action)}${a.target ? ` -> ${unquoteJsonStr(a.target)}` : ""}]`;
+    return `Memory [${unquoteJsonStr(a.action)}${a.target ? ` -> ${unquoteJsonStr(a.target)}` : ""}]`;
   }
   if (toolName === "skill_manage") {
-    return `\u6280\u80FD\u7BA1\u7406 [${unquoteJsonStr(a.action)} ${unquoteJsonStr(a.name)}]`.trim();
+    return `Skill manage [${unquoteJsonStr(a.action)} ${unquoteJsonStr(a.name)}]`.trim();
   }
   if (toolName === "dtodo") {
-    return `\u56DB\u8F68\u5F85\u529E [${unquoteJsonStr(a.action)}]`;
+    return `Todos [${unquoteJsonStr(a.action)}]`;
   }
   if (toolName === "enter_plan_mode" || toolName === "exit_plan_mode") {
-    return toolName === "enter_plan_mode" ? "\u4EA4\u8FD8\u89C4\u5212\u6A21\u578B\u590D\u6838" : "\u63D0\u4EA4\u5B8C\u6574\u5347\u7EA7\u8BA1\u5212";
+    return toolName === "enter_plan_mode" ? "Return to plan review" : "Submit approved plan";
   }
   if (toolName === "update_steps" || toolName === "update_focus") {
-    return toolName === "update_focus" ? `\u66F4\u65B0\u5F53\u524D\u7126\u70B9: ${unquoteJsonStr(a.focus).slice(0, 50)}` : "\u66F4\u65B0\u6267\u884C\u6B65\u9AA4\u6E05\u5355";
+    return toolName === "update_focus" ? `Update focus: ${unquoteJsonStr(a.focus).slice(0, 50)}` : "Update step checklist";
   }
-  return `\u8C03\u7528 ${toolName}`;
+  return `Call ${toolName}`;
 }
 function classifyContextMessage(content) {
   if (content.includes("[Memory Harness Context]")) {
-    return { label: "\u4F1A\u8BDD\u8BB0\u5FC6\u5FEB\u7167\u6CE8\u5165", category: "memory" };
+    return { label: "Session memory snapshot", category: "memory" };
   }
   if (content.includes("[Memory Harness Delta]")) {
-    return { label: "\u589E\u91CF\u8BB0\u5FC6 / \u8303\u5F0F\u6CE8\u5165", category: "memory" };
+    return { label: "Incremental memory / pattern injection", category: "memory" };
   }
   if (content.includes("[plan review") || content.includes("enter_plan_mode")) {
-    return { label: "\u9636\u6BB5\u6027\u89C4\u5212\u590D\u6838", category: "plan_review" };
+    return { label: "Plan review", category: "plan_review" };
   }
   if (content.includes("Plan mode is off") || content.includes("<plan>")) {
-    return { label: "\u5207\u6362\u5230\u6267\u884C\u6A21\u5F0F (\u5DF2\u6279\u51C6\u8BA1\u5212)", category: "mode_switch" };
+    return { label: "Switch to execution mode (approved plan)", category: "mode_switch" };
   }
   if (content.includes("<CONTEXT_SUMMARY>")) {
-    return { label: "\u957F\u5BF9\u8BDD\u4E0A\u4E0B\u6587\u538B\u7F29\u6458\u8981", category: "system" };
+    return { label: "Compacted conversation summary", category: "system" };
   }
   if (content.includes("background task") || content.includes("subagent") || content.includes("A message arrives")) {
-    return { label: "\u540E\u53F0\u4EFB\u52A1 / \u5B50\u4EE3\u7406\u6D88\u606F", category: "task_notify" };
+    return { label: "Background task / subagent message", category: "task_notify" };
   }
-  return { label: "\u7CFB\u7EDF\u4E0A\u4E0B\u6587", category: "system" };
+  return { label: "System context", category: "system" };
 }
 function formatArgsPreview(args) {
   if (!args || typeof args !== "object") return "{}";
@@ -3610,7 +3610,7 @@ function parseTrajectoryFromFile(conversationId, transcriptPath, dataDir) {
         lane: "input",
         stepIndex,
         turnIndex: currentTurn.turnIndex,
-        label: `\u7B2C ${currentTurn.turnIndex} \u8F6E\u8F93\u5165`,
+        label: `Turn ${currentTurn.turnIndex} input`,
         status: row.status || "DONE",
         offsetMs: laneOffset,
         durationMs: 250,
@@ -3700,7 +3700,7 @@ function parseTrajectoryFromFile(conversationId, transcriptPath, dataDir) {
       };
       currentTurn.plannerSteps.push(plannerItem);
       const hasCalls = Array.isArray(row.tool_calls) && row.tool_calls.length > 0;
-      const phaseLabel = hasCalls ? plannerItem.content ? "\u8BF4\u660E\u5E76\u8C03\u7528\u5DE5\u5177" : "\u89C4\u5212\u4E0E\u8C03\u7528\u5DE5\u5177" : "\u6700\u7EC8\u56DE\u590D";
+      const phaseLabel = hasCalls ? plannerItem.content ? "Explain & call tools" : "Plan & call tools" : "Final reply";
       currentTurn.events.push({
         kind: "model",
         stepIndex,
@@ -4942,7 +4942,7 @@ ${content}`,
     }
     if (action === "promote_log_to_key") {
       if (!proj) {
-        return { content: [{ type: "text", text: "\u9700\u8981\u5148\u7ED1\u5B9A\u5F53\u524D\u9879\u76EE\u5DE5\u4F5C\u533A\u3002" }], isError: true };
+        return { content: [{ type: "text", text: "Bind an active project workspace first." }], isError: true };
       }
       const addRes = addTrackEntry("key", this.dataDir, {
         content: String(args.content || ""),
@@ -4954,7 +4954,7 @@ ${content}`,
         content: [
           {
             type: "text",
-            text: addRes.deduplicated ? `KEY.md \u5DF2\u5305\u542B\u9AD8\u5EA6\u76F8\u4F3C\u6761\u76EE (${addRes.entry.id})` : `\u5DF2\u5C06\u65E5\u5FD7\u6761\u76EE\u63D0\u70BC\u5E76\u5199\u5165 KEY.md (${addRes.entry.id})`
+            text: addRes.deduplicated ? `KEY.md already contains a very similar entry (${addRes.entry.id})` : `Distilled log entry into KEY.md (${addRes.entry.id})`
           }
         ],
         structuredContent: await this.buildBootstrapPayload({ projectId: proj.id, conversationId: convIdArg })

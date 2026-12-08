@@ -430,10 +430,10 @@ export async function handleHookPayload(
           session.lastInlineBadgeStep = step.step_index;
           saveSessionState(dataDir, session);
           const parts: string[] = [];
-          if (totalPending > 0) parts.push(`🔴 待确认建议 **${totalPending}** 条`);
-          if (dueTodos > 0) parts.push(`📅 到期/逾期代办 **${dueTodos}** 项`);
-          if (parts.length === 0) parts.push("✅ Memory Harness 记忆与轨迹已同步");
-          const badge = `🧠 **Memory Harness** · ${parts.join(" · ")} *(在右侧 Aux Pane 打开 **Memory Harness** 查看/审批)*`;
+          if (totalPending > 0) parts.push(`🔴 Pending suggestions: **${totalPending}**`);
+          if (dueTodos > 0) parts.push(`📅 Due/overdue todos: **${dueTodos}**`);
+          if (parts.length === 0) parts.push("✅ Memory Harness memory & trajectory synced");
+          const badge = `🧠 **Memory Harness** · ${parts.join(" · ")} *(Open **Memory Harness** in the right Aux Pane to view/approve)*`;
           return {
             injectSteps: [
               {

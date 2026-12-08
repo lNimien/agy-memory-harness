@@ -216,7 +216,7 @@ export const DEFAULT_SETTINGS: HarnessSettings = {
   directWriteMemory: false,
   gitSyncEnabled: false,
   injectRecentProjectLog: true,
-  uiLang: "zh",
+  uiLang: "en",
   uiTheme: "auto",
   translationEndpoint: "",
   translationApiKey: "",

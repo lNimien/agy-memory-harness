@@ -405,17 +405,17 @@ export function createDirectSkill(
   if (!isValidSkillName(name)) {
     return {
       ok: false,
-      message: `技能目录名 '${name}' 不合法：请使用小写字母、数字和连字符 (kebab-case)，例如 release-check`,
+      message: `Invalid skill folder name '${name}': use lowercase letters, digits, and hyphens (kebab-case), e.g. release-check`,
     };
   }
   const desc = (input.description || "").replace(/\s+/g, " ").trim();
   if (!desc) {
-    return { ok: false, message: "请填写触发描述 description（Agent 根据它判断是否启用此技能）" };
+    return { ok: false, message: "Please provide a trigger description (the agent uses it to decide when to load this skill)" };
   }
   const roots = getSkillRoots(dataDir, input.workspacePath);
   const baseDir = input.scope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   if (!baseDir) {
-    return { ok: false, message: "创建项目专属技能需要当前会话已绑定工作区目录。" };
+    return { ok: false, message: "Creating a project skill requires an active workspace directory." };
   }
   const skillDir = path.join(baseDir, name);
   const disabledDir =
@@ -427,13 +427,13 @@ export function createDirectSkill(
   if (fs.existsSync(path.join(skillDir, "SKILL.md")) || (disabledDir && fs.existsSync(disabledDir))) {
     return {
       ok: false,
-      message: `目标作用域已存在同名技能 '${name}'`,
+      message: `A skill named '${name}' already exists in target scope`,
     };
   }
 
   const cleanBody =
     input.body?.trim() ||
-    `# ${name}\n\n## 适用场景\n- ${desc}\n\n## 执行步骤\n1. 先检查前置条件与目标文件\n2. 执行标准流程并验证结果\n`;
+    `# ${name}\n\n## When to Use\n- ${desc}\n\n## Steps\n1. Check prerequisites and target files first\n2. Run the standard workflow and verify results\n`;
   const skillMd = [
     "---",
     `name: ${name}`,
@@ -459,7 +459,7 @@ export function createDirectSkill(
     ok: true,
     skillDir,
     skillFile,
-    message: `已新建${input.scope === "project" ? "当前项目 (.agents/skills)" : "全局 (~/.gemini/config/skills)"}技能 '${name}'`,
+    message: `Created ${input.scope === "project" ? "project (.agents/skills)" : "global (~/.gemini/config/skills)"} skill '${name}'`,
   };
 }
 
@@ -482,7 +482,7 @@ export function deleteUserSkill(
   const activeRoot = input.scope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   const disabledRoot = input.scope === "project" ? roots.projectDisabledDir : roots.globalDisabledDir;
   if (!activeRoot) {
-    return { ok: false, message: "缺少工作区路径，无法定位项目技能" };
+    return { ok: false, message: "Workspace path missing; cannot locate project skills" };
   }
 
   const candidates = [path.join(activeRoot, name)];
@@ -496,11 +496,11 @@ export function deleteUserSkill(
     }
   }
   if (!deleted) {
-    return { ok: false, message: `未找到技能 '${name}'` };
+    return { ok: false, message: `Skill '${name}' not found` };
   }
   return {
     ok: true,
-    message: `已删除${input.scope === "project" ? "项目" : "全局"}技能 '${name}'`,
+    message: `Deleted ${input.scope === "project" ? "project" : "global"} skill '${name}'`,
   };
 }
 
@@ -521,18 +521,18 @@ export function forkSkillToScope(
   const finalName = (input.newName || input.name).trim();
   if (!isValidSkillName(finalName)) return { ok: false, message: `Invalid skill name: ${finalName}` };
   if (!input.sourceDirPath || !fs.existsSync(path.join(input.sourceDirPath, "SKILL.md"))) {
-    return { ok: false, message: `未找到源技能目录：${input.sourceDirPath}` };
+    return { ok: false, message: `Source skill directory not found: ${input.sourceDirPath}` };
   }
   const roots = getSkillRoots(dataDir, input.workspacePath);
   const baseDir = input.targetScope === "project" ? roots.projectActiveDir : roots.globalActiveDir;
   if (!baseDir) {
-    return { ok: false, message: "需要绑定当前工作区项目路径才能派生为项目专属技能。" };
+    return { ok: false, message: "Bind an active project workspace path to fork as a project skill." };
   }
   const destDir = path.join(baseDir, finalName);
   if (fs.existsSync(destDir)) {
     return {
       ok: false,
-      message: `目标作用域已存在同名技能 '${finalName}'`,
+      message: `A skill named '${finalName}' already exists in target scope`,
     };
   }
   fs.mkdirSync(baseDir, { recursive: true });
@@ -540,7 +540,7 @@ export function forkSkillToScope(
   return {
     ok: true,
     destDir,
-    message: `已派生 '${finalName}' 到${input.targetScope === "project" ? "当前项目 (.agents/skills)" : "全局 (~/.gemini/config/skills)"}`,
+    message: `Forked '${finalName}' to ${input.targetScope === "project" ? "project (.agents/skills)" : "global (~/.gemini/config/skills)"}`,
   };
 }
 
@@ -566,21 +566,21 @@ export function manageSkillSubfile(
 ): { ok: boolean; relPath: string; message: string } {
   const cleanRel = relPath.trim().replace(/^[/\\]+/, "").replace(/\\/g, "/");
   if (!cleanRel) {
-    return { ok: false, relPath: cleanRel, message: "文件名不能为空" };
+    return { ok: false, relPath: cleanRel, message: "Filename cannot be empty" };
   }
   const target = assertInsideSkillDir(skillDir, cleanRel);
   if (action === "delete") {
     if (cleanRel === "SKILL.md") {
-      return { ok: false, relPath: cleanRel, message: "不能删除主文件 SKILL.md，如需移除请删除整个技能。" };
+      return { ok: false, relPath: cleanRel, message: "Cannot delete main SKILL.md; delete the entire skill instead." };
     }
     if (fs.existsSync(target)) {
       fs.rmSync(target, { force: true });
-      return { ok: true, relPath: cleanRel, message: `已删除子文件 ${cleanRel}` };
+      return { ok: true, relPath: cleanRel, message: `Deleted subfile ${cleanRel}` };
     }
-    return { ok: false, relPath: cleanRel, message: `未找到子文件 ${cleanRel}` };
+    return { ok: false, relPath: cleanRel, message: `Subfile ${cleanRel} not found` };
   }
   writeSkillTextFile(skillDir, cleanRel, content);
-  return { ok: true, relPath: cleanRel, message: `已保存 ${cleanRel}` };
+  return { ok: true, relPath: cleanRel, message: `Saved ${cleanRel}` };
 }
 
 function assertInsideSkillDir(skillDir: string, relPath: string): string {

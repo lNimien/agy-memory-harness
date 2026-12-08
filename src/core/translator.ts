@@ -159,7 +159,7 @@ export async function translateText(
   }
 
   const truncatedSuffix =
-    trimmed.length > MAX_INPUT_CHARS ? "\n\n…(文本过长，已截取前 12,000 字翻译)" : "";
+    trimmed.length > MAX_INPUT_CHARS ? "\n\n...(text too long; translated first 12,000 characters)" : "";
   const clipped = trimmed.slice(0, MAX_INPUT_CHARS);
 
   const settings = loadSettings(dataDir);
@@ -224,7 +224,7 @@ export async function translateText(
       translated: "",
       cached: false,
       provider: useCustom ? "custom" : "builtin",
-      error: `翻译服务暂时不可用（${msg}）；可在设置页配置自定义兼容接口或检查网络。`,
+      error: `Translation service temporarily unavailable (${msg}); configure a custom endpoint in Settings or check your network.`,
     };
   }
 }

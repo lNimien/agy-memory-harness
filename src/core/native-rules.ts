@@ -331,7 +331,7 @@ export function saveNativeRule(input: {
 }): { ok: boolean; filePath?: string; message: string } {
   const body = (input.content || "").trimEnd();
   if (!body.trim()) {
-    return { ok: false, message: "规则内容不能为空" };
+    return { ok: false, message: "Rule content cannot be empty" };
   }
   const geminiConfig = getGeminiConfigDir();
   const home = getHomeDir();
@@ -341,7 +341,7 @@ export function saveNativeRule(input: {
     const allowedRoots: string[] = [];
     if (input.scope === "project") {
       if (!input.workspacePath?.trim()) {
-        return { ok: false, message: "编辑项目规则需要先绑定工作区目录" };
+        return { ok: false, message: "Bind a workspace directory before editing project rules" };
       }
       const ws = canonicalizePath(input.workspacePath);
       const gitRoot = detectGitRoot(ws);
@@ -359,17 +359,17 @@ export function saveNativeRule(input: {
       }
     });
     if (!inside) {
-      return { ok: false, message: `拒绝写入越界路径：${resolved}` };
+      return { ok: false, message: `Refused to write outside allowed path: ${resolved}` };
     }
     atomicWriteTextSync(resolved, body + "\n");
-    return { ok: true, filePath: resolved, message: `已保存规则 ${path.basename(resolved)}` };
+    return { ok: true, filePath: resolved, message: `Saved rule ${path.basename(resolved)}` };
   }
 
   const slug = slugifyRuleName(input.fileName || "custom-rule");
   let baseDir: string;
   if (input.scope === "project") {
     if (!input.workspacePath?.trim()) {
-      return { ok: false, message: "创建项目规则需要当前会话有工作区路径" };
+      return { ok: false, message: "Creating a project rule requires an active workspace path" };
     }
     baseDir = path.join(canonicalizePath(input.workspacePath), ".agents", "rules");
   } else {
@@ -381,7 +381,7 @@ export function saveNativeRule(input: {
   return {
     ok: true,
     filePath: dest,
-    message: `已保存至${input.scope === "project" ? "当前项目" : "全局"}原生规则 (${path.basename(dest)})`,
+    message: `Saved to ${input.scope === "project" ? "project" : "global"} native rules (${path.basename(dest)})`,
   };
 }
 
@@ -392,7 +392,7 @@ export function deleteNativeRule(input: {
 }): { ok: boolean; message: string } {
   const target = path.resolve(input.filePath);
   if (!fs.existsSync(target)) {
-    return { ok: false, message: "未找到目标规则文件" };
+    return { ok: false, message: "Target rule file not found" };
   }
   const allowedDir =
     input.scope === "project"
@@ -401,7 +401,7 @@ export function deleteNativeRule(input: {
         : null
       : path.join(getGeminiConfigDir(), "rules");
   if (!allowedDir) {
-    return { ok: false, message: "缺少工作区路径，无法校验规则归属" };
+    return { ok: false, message: "Workspace path missing; cannot verify rule ownership" };
   }
   let resolvedTarget: string;
   try {
@@ -409,11 +409,11 @@ export function deleteNativeRule(input: {
   } catch {
     return {
       ok: false,
-      message: "仅允许删除 .agents/rules/*.md 或 ~/.gemini/config/rules/*.md 下的独立规则文件，根 AGENTS.md 受保护。",
+      message: "Only standalone rule files under .agents/rules/*.md or ~/.gemini/config/rules/*.md can be deleted; root AGENTS.md is protected.",
     };
   }
   fs.rmSync(resolvedTarget, { force: true });
-  return { ok: true, message: `已删除规则 ${path.basename(target)}` };
+  return { ok: true, message: `Deleted rule ${path.basename(target)}` };
 }
 
 export function migrateNativeRuleScope(input: {
@@ -424,10 +424,10 @@ export function migrateNativeRuleScope(input: {
   move?: boolean;
 }): { ok: boolean; destPath?: string; message: string } {
   if (input.fromScope === input.toScope) {
-    return { ok: false, message: "源作用域与目标作用域相同" };
+    return { ok: false, message: "Source and target scopes are identical" };
   }
   if (!fs.existsSync(input.filePath)) {
-    return { ok: false, message: `未找到源文件：${input.filePath}` };
+    return { ok: false, message: `Source file not found: ${input.filePath}` };
   }
   const content = fs.readFileSync(input.filePath, "utf8");
   const baseName = path.basename(input.filePath, ".md");
@@ -457,7 +457,7 @@ export function migrateNativeRuleScope(input: {
   return {
     ok: true,
     destPath: saved.filePath,
-    message: `${removedSrc ? "已迁移" : "已复制"}原生规则至${input.toScope === "project" ? "当前项目 (.agents/rules)" : "全局 (~/.gemini/config/rules)"}`,
+    message: `${removedSrc ? "Moved" : "Copied"} native rule to ${input.toScope === "project" ? "project (.agents/rules)" : "global (~/.gemini/config/rules)"}`,
   };
 }
 
@@ -481,7 +481,7 @@ export function exportMemoryEntryToNativeRule(
   const { entries } = readTrackEntries(input.track, dataDir, { projectMeta });
   const entry = entries.find((e) => e.id === input.entryId);
   if (!entry) {
-    return { ok: false, message: `未在 ${input.track} 轨道找到记忆 [${input.entryId}]` };
+    return { ok: false, message: `Memory [${input.entryId}] not found in ${input.track} track` };
   }
 
   const slug = slugifyRuleName(input.ruleSlug || `mh-${input.track}-${entry.id}`);
@@ -489,7 +489,7 @@ export function exportMemoryEntryToNativeRule(
   const md = [
     `# ${title}`,
     "",
-    entry.branches?.length ? `> 适用分支: ${entry.branches.join(", ")}` : "",
+    entry.branches?.length ? `> Branches: ${entry.branches.join(", ")}` : "",
     entry.body.trim(),
   ]
     .filter((l, idx, arr) => l !== "" || (idx > 0 && arr[idx - 1] !== ""))
@@ -517,10 +517,10 @@ export function importNativeRuleToCleanMemory(
   },
 ): { ok: boolean; entryId?: string; message: string } {
   if (!fs.existsSync(input.filePath)) {
-    return { ok: false, message: `未找到规则文件：${input.filePath}` };
+    return { ok: false, message: `Rule file not found: ${input.filePath}` };
   }
   const raw = fs.readFileSync(input.filePath, "utf8").trim();
-  if (!raw) return { ok: false, message: "规则文件内容为空" };
+  if (!raw) return { ok: false, message: "Rule file content is empty" };
 
   const firstHeading = /^#\s+(.+)$/m.exec(raw)?.[1]?.trim() || path.basename(input.filePath, ".md");
   const added = addTrackEntry(input.targetTrack, dataDir, {
@@ -542,7 +542,7 @@ export function importNativeRuleToCleanMemory(
   return {
     ok: true,
     entryId: added.entry.id,
-    message: `已将原生规则导入零污染记忆 (${input.targetTrack.toUpperCase()} [${added.entry.id}])${removed ? " 并移除了原规则文件" : ""}`,
+    message: `Imported native rule into clean memory (${input.targetTrack.toUpperCase()} [${added.entry.id}])${removed ? " and removed original rule file" : ""}`,
   };
 }
 

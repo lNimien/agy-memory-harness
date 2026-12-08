@@ -175,7 +175,7 @@ export function exportMemoryBundle(
       projects: projectsOut.length,
       todos: totalTodos,
     },
-    message: `已导出备份至 ${outputPath}（全局 ${memEntries.length + userEntries.length} 条、${projectsOut.length} 个项目、${totalTodos} 项待办）`,
+    message: `Backup exported to ${outputPath} (global: ${memEntries.length + userEntries.length}, projects: ${projectsOut.length}, todos: ${totalTodos})`,
   };
 }
 
@@ -409,7 +409,7 @@ export function importMemoryBundle(input: {
   };
 
   if (!input.sourcePath.trim() || !fs.existsSync(resolved)) {
-    report.message = `未找到备份文件或目录：${resolved}`;
+    report.message = `Backup file or directory not found: ${resolved}`;
     return report;
   }
 
@@ -418,27 +418,27 @@ export function importMemoryBundle(input: {
     try {
       const raw = JSON.parse(fs.readFileSync(resolved, "utf8")) as MemoryBundle;
       if (!raw || raw.schemaVersion !== 1 || !raw.global) {
-        report.message = "无效的 JSON 记忆备份格式（需要 schemaVersion: 1）";
+        report.message = "Invalid JSON memory backup format (requires schemaVersion: 1)";
         return report;
       }
       importJsonBundle(raw, input.dataDir, input.activeWorkspacePath || null, report);
       report.ok = true;
     } catch (err: unknown) {
-      report.message = `读取 JSON 备份失败：${err instanceof Error ? err.message : String(err)}`;
+      report.message = `Failed to read JSON backup: ${err instanceof Error ? err.message : String(err)}`;
       return report;
     }
   } else if (st.isDirectory()) {
     importMarkdownDir(resolved, input.dataDir, input.activeWorkspacePath || null, report);
     report.ok = true;
   } else {
-    report.message = `不支持的路径类型：${resolved}`;
+    report.message = `Unsupported path type: ${resolved}`;
     return report;
   }
 
   const c = report.imported;
   report.message =
-    `导入完成：USER +${c.user} · MEMORY +${c.memory} · KEY +${c.key} · ` +
-    `待办 +${c.todos} · 建议 +${c.suggestions}` +
-    (report.skippedDuplicate > 0 ? `（跳过 ${report.skippedDuplicate} 条重复项）` : "");
+    `Import complete: USER +${c.user} · MEMORY +${c.memory} · KEY +${c.key} · ` +
+    `Todos +${c.todos} · Suggestions +${c.suggestions}` +
+    (report.skippedDuplicate > 0 ? ` (${report.skippedDuplicate} duplicates skipped)` : "");
   return report;
 }

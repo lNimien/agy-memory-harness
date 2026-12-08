@@ -529,13 +529,13 @@ export function promoteOrDemoteMemoryEntry(
     input.projectMeta ||
     (input.workspacePath ? resolveProjectIdentity(input.workspacePath, dataDir) : null);
   if (!meta) {
-    return { ok: false, toTrack, message: "需要绑定当前项目工作区才能在项目与全局间迁移记忆。" };
+    return { ok: false, toTrack, message: "Bind an active project workspace to migrate memory between project and global." };
   }
 
   const { entries } = readTrackEntries(input.fromTrack, dataDir, { projectMeta: meta });
   const targetEntry = entries.find((e) => e.id === input.entryId);
   if (!targetEntry) {
-    return { ok: false, toTrack, message: `未找到条目 ${input.entryId}` };
+    return { ok: false, toTrack, message: `Entry ${input.entryId} not found` };
   }
 
   const addRes = addTrackEntry(toTrack, dataDir, {
@@ -555,8 +555,8 @@ export function promoteOrDemoteMemoryEntry(
     toTrack,
     message:
       toTrack === "memory"
-        ? `已将 #${input.entryId} 提升为全局公知 (MEMORY.md)${addRes.deduplicated ? "（与已有全局记忆合并去重）" : ""}`
-        : `已将 #${input.entryId} 下沉为项目「${meta.name}」专属记忆 (KEY.md)${addRes.deduplicated ? "（与已有项目记忆合并去重）" : ""}`,
+        ? `Promoted #${input.entryId} to global shared memory (MEMORY.md)${addRes.deduplicated ? " (merged with existing global memory)" : ""}`
+        : `Moved #${input.entryId} to project "${meta.name}" memory (KEY.md)${addRes.deduplicated ? " (merged with existing project memory)" : ""}`,
   };
 }
 
@@ -888,8 +888,8 @@ export function buildSessionSnapshot(
     "- End-of-turn journal & classification (`memory` tool):",
     "  - When a turn finishes meaningful coding, investigation, or decisions, log a concise 1-2 line summary via `memory(action=\"add\", target=\"project\")` (and `daily` for cross-project wrap-ups) or let the Stop hook auto-capture a concise fallback.",
     "  - `user`: Developer personal habits, communication preferences, editor/workflow choices.",
-    "  - `memory`: Global cross-project universal facts & machine environment knowledge (`全局公知`: OS, runtimes, global CLI rules).",
-    "  - `key`: Strictly THIS project's architecture, ports, commands, constraints, and git-branch rules (`项目隔离`, never mix into global); propose durable insights via `memory(action=\"propose\")`.",
+    "  - `memory`: Global cross-project universal facts & machine environment knowledge (OS, runtimes, global CLI rules).",
+    "  - `key`: Strictly THIS project's architecture, ports, commands, constraints, and git-branch rules (project-isolated, never mix into global); propose durable insights via `memory(action=\"propose\")`.",
     "  - `skill_manage`: Propose `targetScope=\"project\"` (`.agents/skills`) for repo-specific workflows vs `targetScope=\"global\"` for universal engineering workflows.",
   ].join("\n");
   sections.push(disciplineSection);
